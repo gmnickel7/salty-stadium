@@ -1,0 +1,1953 @@
+# Fighter roster. The director only ever picks from enabled entries here.
+# stats are base stats: hp atk def spa spd spe. slot is the game's species id.
+# Pool (2026-12-19): the 11 legendaries, Pikachu, Blissey and the custom characters.
+# A custom character is a [[fighter]] entry with kind = "custom" and the retired species slot it
+# takes over; it must also be in data/characters.yaml so the ROM build draws it there.
+
+[moves]
+# Every Gen 2 move except Struggle (owner request 2026-12-21). Each fighter gets
+# four different moves at random per fight. Moves listed under [moves.weight] are picked less often
+# (weight 1 = normal); moves that end a fight at once are kept rare because instant finishes are dull.
+allowed = [
+  "Pound", "Karate Chop", "Double Slap", "Comet Punch", "Mega Punch", "Pay Day", "Fire Punch",
+  "Ice Punch", "Thunder Punch", "Scratch", "Vice Grip", "Guillotine", "Razor Wind", "Swords Dance",
+  "Cut", "Gust", "Wing Attack", "Whirlwind", "Fly", "Bind", "Slam", "Vine Whip", "Stomp",
+  "Double Kick", "Mega Kick", "Jump Kick", "Rolling Kick", "Sand Attack", "Headbutt",
+  "Horn Attack", "Fury Attack", "Horn Drill", "Tackle", "Body Slam", "Wrap", "Take Down", "Thrash",
+  "Double-Edge", "Tail Whip", "Poison Sting", "Twineedle", "Pin Missile", "Leer", "Bite", "Growl",
+  "Roar", "Sing", "Supersonic", "Sonic Boom", "Disable", "Acid", "Ember", "Flamethrower", "Mist",
+  "Water Gun", "Hydro Pump", "Surf", "Ice Beam", "Blizzard", "Psybeam", "Bubble Beam",
+  "Aurora Beam", "Hyper Beam", "Peck", "Drill Peck", "Submission", "Low Kick", "Counter",
+  "Seismic Toss", "Strength", "Absorb", "Mega Drain", "Leech Seed", "Growth", "Razor Leaf",
+  "Solar Beam", "Poison Powder", "Stun Spore", "Sleep Powder", "Petal Dance", "String Shot",
+  "Dragon Rage", "Fire Spin", "Thunder Shock", "Thunderbolt", "Thunder Wave", "Thunder",
+  "Rock Throw", "Earthquake", "Fissure", "Dig", "Toxic", "Confusion", "Psychic", "Hypnosis",
+  "Meditate", "Agility", "Quick Attack", "Rage", "Teleport", "Night Shade", "Mimic", "Screech",
+  "Double Team", "Recover", "Harden", "Minimize", "Smokescreen", "Confuse Ray", "Withdraw",
+  "Defense Curl", "Barrier", "Light Screen", "Haze", "Reflect", "Focus Energy", "Bide",
+  "Metronome", "Mirror Move", "Self-Destruct", "Egg Bomb", "Lick", "Smog", "Sludge", "Bone Club",
+  "Fire Blast", "Waterfall", "Clamp", "Swift", "Skull Bash", "Spike Cannon", "Constrict",
+  "Amnesia", "Kinesis", "Soft-Boiled", "Hi Jump Kick", "Glare", "Dream Eater", "Poison Gas",
+  "Barrage", "Leech Life", "Lovely Kiss", "Sky Attack", "Transform", "Bubble", "Dizzy Punch",
+  "Spore", "Flash", "Psywave", "Splash", "Acid Armor", "Crabhammer", "Explosion", "Fury Swipes",
+  "Bonemerang", "Rest", "Rock Slide", "Hyper Fang", "Sharpen", "Conversion", "Tri Attack",
+  "Super Fang", "Slash", "Substitute", "Sketch", "Triple Kick", "Thief", "Spider Web",
+  "Mind Reader", "Nightmare", "Flame Wheel", "Snore", "Curse", "Flail", "Conversion 2",
+  "Aeroblast", "Cotton Spore", "Reversal", "Spite", "Powder Snow", "Protect", "Mach Punch",
+  "Scary Face", "Faint Attack", "Sweet Kiss", "Belly Drum", "Sludge Bomb", "Mud-Slap", "Octazooka",
+  "Spikes", "Zap Cannon", "Foresight", "Destiny Bond", "Perish Song", "Icy Wind", "Detect",
+  "Bone Rush", "Lock-On", "Outrage", "Sandstorm", "Giga Drain", "Endure", "Charm", "Rollout",
+  "False Swipe", "Swagger", "Milk Drink", "Spark", "Fury Cutter", "Steel Wing", "Mean Look",
+  "Attract", "Sleep Talk", "Heal Bell", "Return", "Present", "Frustration", "Safeguard",
+  "Pain Split", "Sacred Fire", "Magnitude", "Dynamic Punch", "Megahorn", "Dragon Breath",
+  "Baton Pass", "Encore", "Pursuit", "Rapid Spin", "Sweet Scent", "Iron Tail", "Metal Claw",
+  "Vital Throw", "Morning Sun", "Synthesis", "Moonlight", "Hidden Power", "Cross Chop", "Twister",
+  "Rain Dance", "Sunny Day", "Crunch", "Mirror Coat", "Psych Up", "Extreme Speed", "Ancient Power",
+  "Shadow Ball", "Future Sight", "Rock Smash", "Whirlpool", "Beat Up",
+]
+
+[moves.weight]
+"Explosion" = 0.3
+"Self-Destruct" = 0.3
+"Fissure" = 0.5
+"Guillotine" = 0.5
+"Horn Drill" = 0.5
+"Perish Song" = 0.5
+"Destiny Bond" = 0.5
+"Snore" = 0.25          # Snore, Sleep Talk, Dream Eater and Nightmare pull in a partner: rarer, so Rest and sleep moves often come alone (the owner, 2026-12-23)
+"Sleep Talk" = 0.25
+"Dream Eater" = 0.5
+"Nightmare" = 0.5
+
+[moves.needs]
+# A move listed here only comes with one of its partner moves: if it is picked, a partner is added too
+# (replacing another move), so the pair is always usable.
+"Dream Eater" = ["Hypnosis", "Sleep Powder", "Spore", "Sing", "Lovely Kiss"]
+"Nightmare" = ["Hypnosis", "Sleep Powder", "Spore", "Sing", "Lovely Kiss"]
+"Snore" = ["Rest"]
+"Sleep Talk" = ["Rest"]
+
+[[fighter]]
+key = "articuno"
+name = "Articuno"
+slot = 144
+types = ["ice", "flying"]
+stats = { hp = 90, atk = 85, def = 100, spa = 95, spd = 125, spe = 85 }
+
+[[fighter]]
+key = "zapdos"
+name = "Zapdos"
+slot = 145
+types = ["electric", "flying"]
+stats = { hp = 90, atk = 90, def = 85, spa = 125, spd = 90, spe = 100 }
+
+[[fighter]]
+key = "moltres"
+name = "Moltres"
+slot = 146
+types = ["fire", "flying"]
+stats = { hp = 90, atk = 100, def = 90, spa = 125, spd = 85, spe = 90 }
+
+[[fighter]]
+key = "mewtwo"
+name = "Mewtwo"
+slot = 150
+types = ["psychic"]
+stats = { hp = 106, atk = 110, def = 90, spa = 154, spd = 90, spe = 130 }
+
+[[fighter]]
+key = "mew"
+name = "Mew"
+slot = 151
+types = ["psychic"]
+stats = { hp = 100, atk = 100, def = 100, spa = 100, spd = 100, spe = 100 }
+
+[[fighter]]
+key = "pikachu"
+name = "Pikachu"
+slot = 25
+types = ["electric"]
+stats = { hp = 35, atk = 55, def = 30, spa = 50, spd = 40, spe = 90 }
+
+[[fighter]]
+key = "blissey"
+name = "Blissey"
+slot = 242
+types = ["normal"]
+stats = { hp = 255, atk = 10, def = 10, spa = 75, spd = 135, spe = 55 }
+enabled = false   # pool: the 23 people, the legendaries and Pikachu (the owner, 2026-12-20)
+
+[[fighter]]
+key = "raikou"
+name = "Raikou"
+slot = 243
+types = ["electric"]
+stats = { hp = 90, atk = 85, def = 75, spa = 115, spd = 100, spe = 115 }
+
+[[fighter]]
+key = "entei"
+name = "Entei"
+slot = 244
+types = ["fire"]
+stats = { hp = 115, atk = 115, def = 85, spa = 90, spd = 75, spe = 100 }
+
+[[fighter]]
+key = "suicune"
+name = "Suicune"
+slot = 245
+types = ["water"]
+stats = { hp = 100, atk = 75, def = 115, spa = 90, spd = 115, spe = 85 }
+
+[[fighter]]
+key = "lugia"
+name = "Lugia"
+slot = 249
+types = ["psychic", "flying"]
+stats = { hp = 106, atk = 90, def = 130, spa = 90, spd = 154, spe = 110 }
+
+[[fighter]]
+key = "hooh"
+name = "Ho-Oh"
+slot = 250
+types = ["fire", "flying"]
+stats = { hp = 106, atk = 130, def = 90, spa = 110, spd = 154, spe = 90 }
+
+[[fighter]]
+key = "celebi"
+name = "Celebi"
+slot = 251
+types = ["psychic", "grass"]
+stats = { hp = 100, atk = 100, def = 100, spa = 100, spd = 100, spe = 100 }
+
+[[fighter]]
+key = "mr_mime"
+name = "Mr. Mime"
+slot = 122
+types = ["psychic"]
+stats = { hp = 40, atk = 45, def = 65, spa = 100, spd = 120, spe = 90 }
+
+[[fighter]]
+key = "espeon"
+name = "Espeon"
+slot = 196
+types = ["psychic"]
+stats = { hp = 65, atk = 65, def = 60, spa = 130, spd = 95, spe = 110 }
+
+[[fighter]]
+key = "umbreon"
+name = "Umbreon"
+slot = 197
+types = ["dark"]
+stats = { hp = 95, atk = 65, def = 110, spa = 60, spd = 130, spe = 65 }
+
+# Colour test characters (2026-12-19). Mirrors data/characters.yaml: each one takes over
+# its donor's species slot in the built ROM, with the donor's Gen 2 base stats and types
+# (pret/pokecrystal data/pokemon/base_stats). Replace these when the real cast is chosen.
+
+[[fighter]]
+key = "lebron_james"
+name = "LeBron James"
+label = "LEBRON"
+kind = "custom"
+slot = 6
+donor = "Charizard"
+types = ["fire", "flying"]
+stats = { hp = 78, atk = 84, def = 78, spa = 109, spd = 85, spe = 100 }
+weight = 1.5   # the owner, 2026-12-22: shows up a little more often
+
+[[fighter]]
+key = "michael_cera"
+name = "Michael Cera"
+label = "CERA"
+kind = "custom"
+slot = 9
+donor = "Blastoise"
+types = ["water"]
+stats = { hp = 79, atk = 83, def = 100, spa = 85, spd = 105, spe = 78 }
+
+[[fighter]]
+key = "barack_obama"
+name = "Barack Obama"
+label = "OBAMA"
+kind = "custom"
+slot = 3
+donor = "Venusaur"
+types = ["grass", "poison"]
+stats = { hp = 80, atk = 82, def = 83, spa = 100, spd = 100, spe = 80 }
+
+[[fighter]]
+key = "al_gore"
+name = "Al Gore"
+label = "AL GORE"
+kind = "custom"
+slot = 18
+donor = "Pidgeot"
+types = ["normal", "flying"]
+stats = { hp = 83, atk = 80, def = 75, spa = 70, spd = 70, spe = 91 }
+
+[[fighter]]
+key = "saddam_hussein"
+name = "Saddam Hussein"
+label = "SADDAM"
+kind = "custom"
+slot = 24
+donor = "Arbok"
+types = ["poison"]
+stats = { hp = 60, atk = 85, def = 69, spa = 65, spd = 79, spe = 80 }
+
+[[fighter]]
+key = "lionel_messi"
+name = "Lionel Messi"
+label = "MESSI"
+kind = "custom"
+slot = 28
+donor = "Sandslash"
+types = ["ground"]
+stats = { hp = 75, atk = 100, def = 110, spa = 45, spd = 55, spe = 65 }
+
+[[fighter]]
+key = "tom_brady"
+name = "Tom Brady"
+label = "TOM BRADY"
+kind = "custom"
+slot = 34
+donor = "Nidoking"
+types = ["poison", "ground"]
+stats = { hp = 81, atk = 92, def = 77, spa = 85, spd = 75, spe = 85 }
+
+[[fighter]]
+key = "kanye_west"
+name = "Kanye West"
+label = "KANYE"
+kind = "custom"
+slot = 38
+donor = "Ninetales"
+types = ["fire"]
+stats = { hp = 73, atk = 76, def = 75, spa = 81, spd = 100, spe = 100 }
+
+[[fighter]]
+key = "kendrick_lamar"
+name = "Kendrick Lamar"
+label = "KENDRICK"
+kind = "custom"
+slot = 59
+donor = "Arcanine"
+types = ["fire"]
+stats = { hp = 90, atk = 110, def = 80, spa = 100, spd = 80, spe = 95 }
+
+[[fighter]]
+key = "marshall_mathers"
+name = "Marshall Mathers"
+label = "M.MATHERS"
+kind = "custom"
+slot = 62
+donor = "Poliwrath"
+types = ["water", "fighting"]
+stats = { hp = 90, atk = 85, def = 95, spa = 70, spd = 90, spe = 70 }
+
+[[fighter]]
+key = "hayao_miyazaki"
+name = "Hayao Miyazaki"
+label = "MIYAZAKI"
+kind = "custom"
+slot = 65
+donor = "Alakazam"
+types = ["psychic"]
+stats = { hp = 55, atk = 50, def = 45, spa = 135, spd = 85, spe = 120 }
+
+[[fighter]]
+key = "21_savage"
+name = "21 Savage"
+label = "21 SAVAGE"
+kind = "custom"
+slot = 68
+donor = "Machamp"
+types = ["fighting"]
+stats = { hp = 90, atk = 130, def = 80, spa = 65, spd = 85, spe = 55 }
+
+[[fighter]]
+key = "jared_leto"
+name = "Jared Leto"
+label = "JARED LETO"
+kind = "custom"
+slot = 73
+donor = "Tentacruel"
+types = ["water", "poison"]
+stats = { hp = 80, atk = 70, def = 65, spa = 80, spd = 120, spe = 100 }
+
+[[fighter]]
+key = "leonardo_dicaprio"
+name = "Leonardo DiCaprio"
+label = "DICAPRIO"
+kind = "custom"
+slot = 76
+donor = "Golem"
+types = ["rock", "ground"]
+stats = { hp = 80, atk = 110, def = 130, spa = 55, spd = 65, spe = 45 }
+
+[[fighter]]
+key = "shigeru_miyamoto"
+name = "Shigeru Miyamoto"
+label = "MIYAMOTO"
+kind = "custom"
+slot = 78
+donor = "Rapidash"
+types = ["fire"]
+stats = { hp = 65, atk = 100, def = 70, spa = 80, spd = 80, spe = 105 }
+
+[[fighter]]
+key = "reggie_fils_aime"
+name = "Reggie Fils-Aime"
+label = "REGGIE"
+kind = "custom"
+slot = 80
+donor = "Slowbro"
+types = ["water", "psychic"]
+stats = { hp = 95, atk = 75, def = 110, spa = 100, spd = 80, spe = 30 }
+
+[[fighter]]
+key = "jon_stewart"
+name = "Jon Stewart"
+label = "J.STEWART"
+kind = "custom"
+slot = 82
+donor = "Magneton"
+types = ["electric", "steel"]
+stats = { hp = 50, atk = 60, def = 95, spa = 120, spd = 70, spe = 70 }
+
+[[fighter]]
+key = "paymoneywubby"
+name = "PayMoneyWubby"
+label = "WUBBY"
+kind = "custom"
+slot = 85
+donor = "Dodrio"
+types = ["normal", "flying"]
+stats = { hp = 60, atk = 110, def = 70, spa = 60, spd = 60, spe = 100 }
+
+[[fighter]]
+key = "siglemic"
+name = "Siglemic"
+label = "SIGLEMIC"
+kind = "custom"
+slot = 87
+donor = "Dewgong"
+types = ["water", "ice"]
+stats = { hp = 90, atk = 70, def = 80, spa = 70, spd = 95, spe = 70 }
+
+[[fighter]]
+key = "shohei_ohtani"
+name = "Shohei Ohtani"
+label = "OHTANI"
+kind = "custom"
+slot = 89
+donor = "Muk"
+types = ["poison"]
+stats = { hp = 105, atk = 105, def = 75, spa = 65, spd = 100, spe = 50 }
+
+[[fighter]]
+key = "hilary_duff"
+name = "Hilary Duff"
+label = "H.DUFF"
+kind = "custom"
+slot = 91
+gender = "female"
+donor = "Cloyster"
+types = ["water", "ice"]
+stats = { hp = 50, atk = 95, def = 180, spa = 85, spd = 45, spe = 70 }
+
+[[fighter]]
+key = "jennette_mccurdy"
+name = "Jennette McCurdy"
+label = "MCCURDY"
+kind = "custom"
+slot = 94
+gender = "female"
+donor = "Gengar"
+types = ["ghost", "poison"]
+stats = { hp = 60, atk = 65, def = 60, spa = 130, spd = 75, spe = 110 }
+
+[[fighter]]
+key = "elijah_wood"
+name = "Elijah Wood"
+label = "E.WOOD"
+kind = "custom"
+slot = 95
+donor = "Onix"
+types = ["rock", "ground"]
+stats = { hp = 35, atk = 45, def = 160, spa = 30, spd = 45, spe = 70 }
+
+[[fighter]]
+key = "cal_raleigh"
+name = "Cal Raleigh"
+label = "C.RALEIGH"
+kind = "custom"
+slot = 97
+donor = "Hypno"
+types = ["psychic"]
+stats = { hp = 85, atk = 73, def = 70, spa = 73, spd = 115, spe = 67 }
+
+[[fighter]]
+key = "edgar_allan_poe"
+name = "Edgar Allan Poe"
+label = "POE"
+kind = "custom"
+slot = 99
+donor = "Kingler"
+types = ["water"]
+stats = { hp = 55, atk = 130, def = 115, spa = 50, spd = 50, spe = 75 }
+
+[[fighter]]
+key = "zun"
+name = "ZUN"
+label = "ZUN"
+kind = "custom"
+slot = 101
+donor = "Electrode"
+types = ["electric"]
+stats = { hp = 60, atk = 50, def = 70, spa = 80, spd = 80, spe = 140 }
+
+[[fighter]]
+key = "casey_frey"
+name = "Casey Frey"
+label = "CASEY FREY"
+kind = "custom"
+slot = 103
+donor = "Exeggutor"
+types = ["grass", "psychic"]
+stats = { hp = 95, atk = 95, def = 85, spa = 125, spd = 65, spe = 55 }
+
+[[fighter]]
+key = "jill_stein"
+name = "Jill Stein"
+label = "JILL STEIN"
+kind = "custom"
+slot = 113
+gender = "female"
+donor = "Chansey"
+types = ["fighting"]
+stats = { hp = 50, atk = 120, def = 53, spa = 35, spd = 110, spe = 87 }
+
+[[fighter]]
+key = "mitch_mcconnell"
+name = "Mitch McConnell"
+label = "MCCONNELL"
+kind = "custom"
+slot = 110
+donor = "Weezing"
+types = ["poison"]
+stats = { hp = 65, atk = 90, def = 120, spa = 85, spd = 70, spe = 60 }
+
+[[fighter]]
+key = "joe_exotic"
+name = "Tiger King"
+label = "TIGER KING"
+kind = "custom"
+slot = 112
+donor = "Rhydon"
+types = ["ground", "rock"]
+stats = { hp = 105, atk = 130, def = 120, spa = 45, spd = 45, spe = 40 }
+
+[[fighter]]
+key = "dick_cheney"
+name = "Dick Cheney"
+label = "CHENEY"
+kind = "custom"
+slot = 165
+donor = "Ledyba"
+types = ["normal"]
+stats = { hp = 105, atk = 95, def = 80, spa = 40, spd = 80, spe = 90 }
+
+[[fighter]]
+key = "mark_cuban"
+name = "Mark Cuban"
+label = "MARK CUBAN"
+kind = "custom"
+slot = 121
+donor = "Starmie"
+types = ["water", "psychic"]
+stats = { hp = 60, atk = 75, def = 85, spa = 100, spd = 85, spe = 115 }
+
+[[fighter]]
+key = "dr_phil"
+name = "Dr. Phil"
+label = "DR.PHIL"
+kind = "custom"
+slot = 123
+donor = "Scyther"
+types = ["bug", "flying"]
+stats = { hp = 70, atk = 110, def = 80, spa = 55, spd = 80, spe = 105 }
+
+[[fighter]]
+key = "oprah_winfrey"
+name = "Oprah Winfrey"
+label = "OPRAH"
+kind = "custom"
+slot = 127
+gender = "female"
+donor = "Pinsir"
+types = ["bug"]
+stats = { hp = 65, atk = 125, def = 100, spa = 55, spd = 70, spe = 85 }
+
+[[fighter]]
+key = "frederick_douglass"
+name = "Frederick Douglass"
+label = "DOUGLASS"
+kind = "custom"
+slot = 128
+donor = "Tauros"
+types = ["normal"]
+stats = { hp = 75, atk = 100, def = 95, spa = 40, spd = 70, spe = 110 }
+
+[[fighter]]
+key = "mao_zedong"
+name = "Mao Zedong"
+label = "MAO"
+kind = "custom"
+slot = 130
+donor = "Gyarados"
+types = ["water", "flying"]
+stats = { hp = 95, atk = 125, def = 79, spa = 60, spd = 100, spe = 81 }
+
+[[fighter]]
+key = "steamboat_willie"
+name = "Steamboat Willie"
+label = "WILLIE"
+kind = "custom"
+slot = 131
+donor = "Lapras"
+types = ["water", "ice"]
+stats = { hp = 130, atk = 85, def = 80, spa = 85, spd = 95, spe = 60 }
+
+[[fighter]]
+key = "ayaya"
+name = "AYAYA"
+label = "AYAYA"
+kind = "custom"
+slot = 142
+gender = "female"
+donor = "Aerodactyl"
+types = ["rock", "flying"]
+stats = { hp = 80, atk = 105, def = 65, spa = 60, spd = 75, spe = 130 }
+
+[[fighter]]
+key = "cthulhu"
+name = "Cthulhu"
+label = "CTHULHU"
+kind = "custom"
+slot = 143
+donor = "Snorlax"
+types = ["normal"]
+stats = { hp = 160, atk = 110, def = 65, spa = 65, spd = 110, spe = 30 }
+
+[[fighter]]
+key = "benito_mussolini"
+name = "Benito Mussolini"
+label = "MUSSOLINI"
+kind = "custom"
+slot = 149
+donor = "Dragonite"
+types = ["dragon", "flying"]
+stats = { hp = 91, atk = 134, def = 95, spa = 100, spd = 100, spe = 80 }
+
+[[fighter]]
+key = "jesus"
+name = "Jesus"
+label = "JESUS"
+kind = "custom"
+slot = 154
+donor = "Meganium"
+types = ["grass"]
+stats = { hp = 80, atk = 82, def = 100, spa = 83, spd = 100, spe = 80 }
+
+[[fighter]]
+key = "genghis_khan"
+name = "Genghis Khan"
+label = "GENGHIS"
+kind = "custom"
+slot = 157
+donor = "Typhlosion"
+types = ["fire"]
+stats = { hp = 78, atk = 84, def = 78, spa = 109, spd = 85, spe = 100 }
+
+[[fighter]]
+key = "ronald_reagan"
+name = "Ronald Reagan"
+label = "REAGAN"
+kind = "custom"
+slot = 160
+donor = "Feraligatr"
+types = ["water"]
+stats = { hp = 85, atk = 105, def = 100, spa = 79, spd = 83, spe = 78 }
+
+[[fighter]]
+key = "dennis_rodman"
+name = "Dennis Rodman"
+label = "RODMAN"
+kind = "custom"
+slot = 169
+donor = "Crobat"
+types = ["poison", "flying"]
+stats = { hp = 85, atk = 90, def = 80, spa = 70, spd = 80, spe = 130 }
+
+[[fighter]]
+key = "bronze"
+name = "Bronze"
+kind = "custom"
+slot = 181
+donor = "Ampharos"
+types = ["electric"]
+stats = { hp = 90, atk = 75, def = 75, spa = 115, spd = 90, spe = 55 }
+enabled = false   # colour placeholders are out (the owner, 2026-12-20)
+
+[[fighter]]
+key = "ivory"
+name = "Ivory"
+kind = "custom"
+slot = 208
+donor = "Steelix"
+types = ["steel", "ground"]
+stats = { hp = 75, atk = 85, def = 200, spa = 55, spd = 65, spe = 30 }
+enabled = false   # colour placeholders are out (the owner, 2026-12-20)
+
+[[fighter]]
+key = "cristiano_ronaldo"
+name = "Cristiano Ronaldo"
+label = "RONALDO"
+kind = "custom"
+slot = 212
+donor = "Scizor"
+types = ["bug", "steel"]
+stats = { hp = 70, atk = 130, def = 100, spa = 55, spd = 80, spe = 65 }
+weight = 1.5   # the owner, 2026-12-22: shows up a little more often
+
+[[fighter]]
+key = "snoop_dogg"
+name = "Snoop Dogg"
+label = "SNOOP"
+kind = "custom"
+slot = 214
+donor = "Heracross"
+types = ["bug", "fighting"]
+stats = { hp = 80, atk = 125, def = 75, spa = 40, spd = 95, spe = 85 }
+
+[[fighter]]
+key = "jerma"
+name = "Jerma"
+label = "JERMA"
+kind = "custom"
+slot = 229
+donor = "Houndoom"
+types = ["dark", "fire"]
+stats = { hp = 75, atk = 90, def = 50, spa = 110, spd = 80, spe = 95 }
+
+[[fighter]]
+key = "john_cena"
+name = "John Cena"
+label = "CENA"
+kind = "custom"
+slot = 248
+donor = "Tyranitar"
+types = ["rock", "dark"]
+stats = { hp = 100, atk = 134, def = 110, spa = 95, spd = 100, spe = 61 }
+
+[[fighter]]
+key = "fifty_cent"
+name = "50 Cent"
+label = "50 CENT"
+kind = "custom"
+slot = 107
+donor = "Hitmonchan"
+types = ["fighting"]
+stats = { hp = 50, atk = 105, def = 79, spa = 35, spd = 110, spe = 76 }
+
+[[fighter]]
+key = "flava_flav"
+name = "Flava Flav"
+label = "FLAVA FLAV"
+kind = "custom"
+slot = 125
+donor = "Electabuzz"
+types = ["electric"]
+stats = { hp = 65, atk = 83, def = 57, spa = 95, spd = 85, spe = 105 }
+
+[[fighter]]
+key = "arnold_schwarzenegger"
+name = "Arnold Schwarzenegger"
+label = "ARNOLD"
+kind = "custom"
+slot = 237
+donor = "Hitmontop"
+types = ["fighting"]
+stats = { hp = 50, atk = 95, def = 95, spa = 35, spd = 110, spe = 70 }
+
+[[fighter]]
+key = "macaulay_culkin"
+name = "Macaulay Culkin"
+label = "CULKIN"
+kind = "custom"
+slot = 66
+donor = "Machop"
+types = ["fighting"]
+stats = { hp = 70, atk = 80, def = 50, spa = 35, spd = 35, spe = 35 }
+
+[[fighter]]
+key = "hugh_laurie"
+name = "Hugh Laurie"
+label = "H. LAURIE"
+kind = "custom"
+slot = 236
+donor = "Tyrogue"
+types = ["ice", "psychic"]
+stats = { hp = 65, atk = 50, def = 35, spa = 115, spd = 95, spe = 95 }
+
+[[fighter]]
+key = "david_blaine"
+name = "David Blaine"
+label = "BLAINE"
+kind = "custom"
+slot = 162
+donor = "Furret"
+types = ["psychic"]
+stats = { hp = 40, atk = 45, def = 65, spa = 100, spd = 120, spe = 90 }
+
+[[fighter]]
+key = "golden_retriever"
+name = "Golden Retriever"
+label = "RETRIEVER"
+kind = "custom"
+slot = 58
+donor = "Growlithe"
+types = ["normal"]
+stats = { hp = 55, atk = 70, def = 45, spa = 70, spd = 50, spe = 60 }
+
+[[fighter]]
+key = "ludwig_ahgren"
+name = "Ludwig Ahgren"
+label = "LUDWIG"
+kind = "custom"
+slot = 26
+donor = "Raichu"
+types = ["electric"]
+stats = { hp = 60, atk = 90, def = 55, spa = 90, spd = 80, spe = 100 }
+
+[[fighter]]
+key = "hasan_piker"
+name = "Hasan Piker"
+label = "HASAN"
+kind = "custom"
+slot = 164
+donor = "Noctowl"
+types = ["fighting"]
+stats = { hp = 65, atk = 105, def = 60, spa = 60, spd = 70, spe = 95 }
+
+[[fighter]]
+key = "liam"
+name = "Liam"
+label = "LIAM"
+kind = "custom"
+slot = 53
+donor = "Persian"
+types = ["normal"]
+stats = { hp = 65, atk = 70, def = 60, spa = 65, spd = 65, spe = 115 }
+
+[[fighter]]
+key = "medusa"
+name = "Medusa"
+label = "MEDUSA"
+kind = "custom"
+slot = 1
+gender = "female"
+donor = "Bulbasaur"
+types = ["grass", "poison"]
+stats = { hp = 45, atk = 49, def = 49, spa = 65, spd = 65, spe = 45 }
+
+[[fighter]]
+key = "anubis"
+name = "Anubis"
+label = "ANUBIS"
+kind = "custom"
+slot = 2
+donor = "Ivysaur"
+types = ["grass", "poison"]
+stats = { hp = 60, atk = 62, def = 63, spa = 80, spd = 80, spe = 60 }
+
+[[fighter]]
+key = "paul_bunyan"
+name = "Paul Bunyan"
+label = "BUNYAN"
+kind = "custom"
+slot = 5
+donor = "Charmeleon"
+types = ["fire"]
+stats = { hp = 58, atk = 64, def = 58, spa = 80, spd = 65, spe = 80 }
+
+[[fighter]]
+key = "frankenstein"
+enabled = false   # owner, 2026-12-21: remove Frankenstein
+name = "Frankenstein's Creature"
+label = "FRANKEN"
+kind = "custom"
+slot = 8
+donor = "Wartortle"
+types = ["water"]
+stats = { hp = 59, atk = 63, def = 80, spa = 65, spd = 80, spe = 58 }
+
+[[fighter]]
+key = "dracula"
+name = "Count Dracula"
+label = "DRACULA"
+kind = "custom"
+slot = 4
+donor = "Charmander"
+types = ["fire"]
+stats = { hp = 39, atk = 52, def = 43, spa = 60, spd = 50, spe = 65 }
+
+[[fighter]]
+key = "thor"
+enabled = false   # owner, 2026-12-21: removed
+name = "Thor"
+label = "THOR"
+kind = "custom"
+slot = 7
+donor = "Squirtle"
+types = ["water"]
+stats = { hp = 44, atk = 48, def = 65, spa = 50, spd = 64, spe = 43 }
+
+[[fighter]]
+key = "loki"
+name = "Loki"
+label = "LOKI"
+enabled = false   # owner, 2026-12-21: removed
+kind = "custom"
+slot = 10
+donor = "Caterpie"
+types = ["bug"]
+stats = { hp = 45, atk = 30, def = 35, spa = 20, spd = 20, spe = 45 }
+
+[[fighter]]
+key = "abraham_lincoln"
+name = "Abraham Lincoln"
+label = "LINCOLN"
+kind = "custom"
+slot = 11
+donor = "Metapod"
+types = ["bug"]
+stats = { hp = 50, atk = 20, def = 55, spa = 25, spd = 25, spe = 30 }
+
+[[fighter]]
+key = "napoleon"
+name = "Napoleon Bonaparte"
+label = "NAPOLEON"
+kind = "custom"
+slot = 12
+donor = "Butterfree"
+types = ["bug", "flying"]
+stats = { hp = 60, atk = 45, def = 50, spa = 90, spd = 80, spe = 70 }
+
+[[fighter]]
+key = "joan_of_arc"
+name = "Joan of Arc"
+label = "JOAN"
+kind = "custom"
+slot = 15
+gender = "female"
+donor = "Beedrill"
+types = ["bug", "poison"]
+stats = { hp = 65, atk = 90, def = 40, spa = 45, spd = 80, spe = 75 }
+
+[[fighter]]
+key = "teddy_roosevelt"
+name = "Theodore Roosevelt"
+label = "TEDDY"
+kind = "custom"
+slot = 16
+donor = "Pidgey"
+types = ["normal", "flying"]
+stats = { hp = 40, atk = 45, def = 40, spa = 35, spd = 35, spe = 56 }
+
+[[fighter]]
+key = "nikola_tesla"
+name = "Nikola Tesla"
+label = "TESLA"
+kind = "custom"
+slot = 17
+donor = "Pidgeotto"
+types = ["normal", "flying"]
+stats = { hp = 63, atk = 60, def = 55, spa = 50, spd = 50, spe = 71 }
+
+[[fighter]]
+key = "albert_einstein"
+name = "Albert Einstein"
+label = "EINSTEIN"
+kind = "custom"
+slot = 19
+donor = "Rattata"
+types = ["normal"]
+stats = { hp = 30, atk = 56, def = 35, spa = 25, spd = 35, spe = 72 }
+
+[[fighter]]
+key = "rasputin"
+name = "Grigori Rasputin"
+label = "RASPUTIN"
+kind = "custom"
+slot = 20
+donor = "Raticate"
+types = ["normal"]
+stats = { hp = 55, atk = 81, def = 60, spa = 50, spd = 70, spe = 97 }
+
+[[fighter]]
+key = "vlad_the_impaler"
+name = "Vlad the Impaler"
+label = "VLAD"
+kind = "custom"
+slot = 21
+donor = "Spearow"
+types = ["normal", "flying"]
+stats = { hp = 40, atk = 60, def = 30, spa = 31, spd = 31, spe = 70 }
+
+[[fighter]]
+key = "benjamin_franklin"
+name = "Benjamin Franklin"
+label = "FRANKLIN"
+kind = "custom"
+slot = 22
+donor = "Fearow"
+types = ["normal", "flying"]
+stats = { hp = 65, atk = 90, def = 65, spa = 61, spd = 61, spe = 100 }
+
+[[fighter]]
+key = "vincent_van_gogh"
+name = "Vincent van Gogh"
+label = "VAN GOGH"
+kind = "custom"
+slot = 27
+donor = "Sandshrew"
+types = ["ground"]
+stats = { hp = 50, atk = 75, def = 85, spa = 20, spd = 30, spe = 40 }
+
+[[fighter]]
+key = "salvador_dali"
+name = "Salvador Dali"
+label = "DALI"
+kind = "custom"
+slot = 33
+donor = "Nidorino"
+types = ["poison"]
+stats = { hp = 61, atk = 72, def = 57, spa = 55, spd = 55, spe = 65 }
+
+[[fighter]]
+key = "bob_ross"
+name = "Bob Ross"
+label = "BOB ROSS"
+kind = "custom"
+slot = 35
+donor = "Clefairy"
+types = ["normal"]
+stats = { hp = 70, atk = 45, def = 48, spa = 60, spd = 65, spe = 35 }
+
+[[fighter]]
+key = "beethoven"
+name = "Ludwig van Beethoven"
+label = "BEETHOVEN"
+kind = "custom"
+slot = 37
+donor = "Vulpix"
+types = ["fire"]
+stats = { hp = 38, atk = 41, def = 40, spa = 50, spd = 65, spe = 65 }
+
+[[fighter]]
+key = "shakespeare"
+name = "William Shakespeare"
+label = "THE BARD"
+kind = "custom"
+slot = 39
+donor = "Jigglypuff"
+types = ["normal"]
+stats = { hp = 115, atk = 45, def = 20, spa = 45, spd = 25, spe = 20 }
+
+[[fighter]]
+key = "danny_devito"
+name = "Danny DeVito"
+label = "DEVITO"
+kind = "custom"
+slot = 43
+donor = "Oddish"
+types = ["grass", "poison"]
+stats = { hp = 45, atk = 50, def = 55, spa = 75, spd = 65, spe = 30 }
+
+[[fighter]]
+key = "nicolas_cage"
+name = "Nicolas Cage"
+label = "CAGE"
+kind = "custom"
+slot = 44
+donor = "Gloom"
+types = ["grass", "poison"]
+stats = { hp = 60, atk = 65, def = 70, spa = 85, spd = 75, spe = 40 }
+
+[[fighter]]
+key = "keanu_reeves"
+name = "Keanu Reeves"
+label = "KEANU"
+kind = "custom"
+slot = 45
+donor = "Vileplume"
+types = ["grass", "poison"]
+stats = { hp = 75, atk = 80, def = 85, spa = 110, spd = 90, spe = 50 }
+
+[[fighter]]
+key = "gordon_ramsay"
+name = "Gordon Ramsay"
+label = "RAMSAY"
+kind = "custom"
+slot = 47
+donor = "Parasect"
+types = ["bug", "grass"]
+stats = { hp = 60, atk = 95, def = 80, spa = 60, spd = 80, spe = 30 }
+
+[[fighter]]
+key = "guy_fieri"
+name = "Guy Fieri"
+label = "FIERI"
+kind = "custom"
+slot = 49
+donor = "Venomoth"
+types = ["bug", "poison"]
+stats = { hp = 70, atk = 65, def = 60, spa = 90, spd = 75, spe = 90 }
+
+[[fighter]]
+key = "shaquille_oneal"
+name = "Shaquille O'Neal"
+label = "SHAQ"
+kind = "custom"
+slot = 52
+donor = "Meowth"
+types = ["normal"]
+stats = { hp = 40, atk = 45, def = 35, spa = 40, spd = 40, spe = 90 }
+
+[[fighter]]
+key = "mike_tyson"
+name = "Mike Tyson"
+label = "TYSON"
+kind = "custom"
+slot = 54
+donor = "Psyduck"
+types = ["water"]
+stats = { hp = 50, atk = 52, def = 48, spa = 65, spd = 50, spe = 55 }
+
+[[fighter]]
+key = "elon_musk"
+name = "Elon Musk"
+label = "MUSK"
+kind = "custom"
+slot = 55
+donor = "Golduck"
+types = ["water"]
+stats = { hp = 80, atk = 82, def = 78, spa = 95, spd = 80, spe = 85 }
+
+[[fighter]]
+key = "mrbeast"
+name = "MrBeast"
+label = "MRBEAST"
+kind = "custom"
+slot = 161
+donor = "Sentret"
+types = ["fighting"]
+stats = { hp = 40, atk = 80, def = 35, spa = 35, spd = 45, spe = 70 }
+weight = 1.5   # the owner, 2026-12-22: shows up a little more often
+
+[[fighter]]
+key = "bob_saget"
+name = "Bob Saget"
+label = "SAGET"
+kind = "custom"
+slot = 60
+donor = "Poliwag"
+types = ["water"]
+stats = { hp = 40, atk = 50, def = 40, spa = 40, spd = 40, spe = 90 }
+
+[[fighter]]
+key = "blackbeard"
+name = "Blackbeard"
+label = "BLACKBEARD"
+kind = "custom"
+slot = 61
+donor = "Poliwhirl"
+types = ["water"]
+stats = { hp = 65, atk = 65, def = 65, spa = 50, spd = 50, spe = 90 }
+
+[[fighter]]
+key = "mozart"
+name = "Wolfgang Amadeus Mozart"
+label = "MOZART"
+kind = "custom"
+slot = 36
+donor = "Clefable"
+types = ["normal"]
+stats = { hp = 95, atk = 70, def = 73, spa = 95, spd = 90, spe = 60 }
+
+[[fighter]]
+key = "leonardo_da_vinci"
+name = "Leonardo da Vinci"
+label = "DA VINCI"
+kind = "custom"
+slot = 32
+donor = "Nidoran-M"
+types = ["poison"]
+stats = { hp = 46, atk = 57, def = 40, spa = 40, spd = 40, spe = 50 }
+
+[[fighter]]
+key = "julius_caesar"
+name = "Julius Caesar"
+label = "CAESAR"
+kind = "custom"
+slot = 13
+donor = "Weedle"
+types = ["bug", "poison"]
+stats = { hp = 40, atk = 35, def = 30, spa = 20, spd = 20, spe = 50 }
+
+[[fighter]]
+key = "cleopatra"
+name = "Cleopatra"
+label = "CLEOPATRA"
+kind = "custom"
+slot = 14
+gender = "female"
+donor = "Kakuna"
+types = ["bug", "poison"]
+stats = { hp = 45, atk = 25, def = 50, spa = 25, spd = 25, spe = 35 }
+
+[[fighter]]
+key = "socrates"
+name = "Socrates"
+label = "SOCRATES"
+kind = "custom"
+slot = 40
+donor = "Wigglytuff"
+types = ["normal"]
+stats = { hp = 140, atk = 70, def = 45, spa = 85, spd = 50, spe = 45 }
+
+[[fighter]]
+key = "zeus"
+name = "Zeus"
+label = "ZEUS"
+kind = "custom"
+slot = 41
+donor = "Zubat"
+types = ["poison", "flying"]
+stats = { hp = 40, atk = 45, def = 35, spa = 30, spd = 40, spe = 55 }
+
+[[fighter]]
+key = "hercules"
+name = "Hercules"
+label = "HERCULES"
+kind = "custom"
+slot = 42
+donor = "Golbat"
+types = ["poison", "flying"]
+stats = { hp = 75, atk = 80, def = 70, spa = 65, spd = 75, spe = 90 }
+
+[[fighter]]
+key = "danny_trejo"
+name = "Danny Trejo"
+label = "TREJO"
+kind = "custom"
+slot = 64
+donor = "Kadabra"
+types = ["psychic"]
+stats = { hp = 40, atk = 35, def = 30, spa = 120, spd = 70, spe = 105 }
+
+[[fighter]]
+key = "samuel_l_jackson"
+name = "Samuel L. Jackson"
+label = "SAM JACKSN"
+kind = "custom"
+slot = 70
+donor = "Weepinbell"
+types = ["grass", "poison"]
+stats = { hp = 65, atk = 90, def = 50, spa = 85, spd = 45, spe = 55 }
+
+[[fighter]]
+key = "usain_bolt"
+name = "Usain Bolt"
+label = "BOLT"
+kind = "custom"
+slot = 74
+donor = "Geodude"
+types = ["rock", "ground"]
+stats = { hp = 40, atk = 80, def = 100, spa = 30, spd = 30, spe = 20 }
+
+[[fighter]]
+key = "kai_cenat"
+name = "Kai Cenat"
+label = "KAI CENAT"
+kind = "custom"
+slot = 100
+donor = "Voltorb"
+types = ["electric"]
+stats = { hp = 40, atk = 30, def = 50, spa = 55, spd = 55, spe = 100 }
+weight = 1.5   # the owner, 2026-12-22: shows up a little more often
+
+[[fighter]]
+key = "ishowspeed"
+name = "IShowSpeed"
+label = "SPEED"
+kind = "custom"
+slot = 102
+donor = "Exeggcute"
+types = ["grass", "psychic"]
+stats = { hp = 60, atk = 40, def = 80, spa = 60, spd = 45, spe = 40 }
+weight = 1.5   # the owner, 2026-12-22: shows up a little more often
+
+[[fighter]]
+key = "forsen"
+name = "Forsen"
+label = "FORSEN"
+kind = "custom"
+slot = 105
+donor = "Marowak"
+types = ["ground"]
+stats = { hp = 60, atk = 80, def = 110, spa = 50, spd = 80, spe = 45 }
+
+[[fighter]]
+key = "mang0"
+name = "Mang0"
+label = "MANG0"
+kind = "custom"
+slot = 109
+donor = "Koffing"
+types = ["poison"]
+stats = { hp = 40, atk = 65, def = 95, spa = 60, spd = 45, spe = 35 }
+
+[[fighter]]
+key = "armada"
+name = "Armada"
+label = "ARMADA"
+kind = "custom"
+slot = 111
+donor = "Rhyhorn"
+types = ["ground", "rock"]
+stats = { hp = 80, atk = 85, def = 95, spa = 30, spd = 30, spe = 25 }
+
+[[fighter]]
+key = "henry_viii"
+name = "Henry VIII"
+label = "HENRY VIII"
+kind = "custom"
+slot = 77
+donor = "Ponyta"
+types = ["fire"]
+stats = { hp = 50, atk = 85, def = 55, spa = 65, spd = 65, spe = 90 }
+
+[[fighter]]
+key = "george_washington"
+name = "George Washington"
+label = "WASHINGTON"
+kind = "custom"
+slot = 81
+donor = "Magnemite"
+types = ["electric", "steel"]
+stats = { hp = 25, atk = 35, def = 70, spa = 95, spd = 55, spe = 45 }
+
+[[fighter]]
+key = "odin"
+name = "Odin"
+label = "ODIN"
+kind = "custom"
+slot = 92
+donor = "Gastly"
+types = ["ghost", "poison"]
+stats = { hp = 30, atk = 35, def = 30, spa = 100, spd = 35, spe = 80 }
+
+[[fighter]]
+key = "king_arthur"
+name = "King Arthur"
+label = "ARTHUR"
+kind = "custom"
+slot = 96
+donor = "Drowzee"
+types = ["psychic"]
+stats = { hp = 60, atk = 48, def = 45, spa = 43, spd = 90, spe = 42 }
+
+[[fighter]]
+key = "merlin"
+name = "Merlin"
+label = "MERLIN"
+kind = "custom"
+slot = 98
+donor = "Krabby"
+types = ["water"]
+stats = { hp = 30, atk = 105, def = 90, spa = 25, spd = 25, spe = 50 }
+
+[[fighter]]
+key = "robin_hood"
+name = "Robin Hood"
+label = "ROBIN HOOD"
+kind = "custom"
+slot = 108
+donor = "Lickitung"
+types = ["normal"]
+stats = { hp = 90, atk = 55, def = 75, spa = 60, spd = 75, spe = 30 }
+
+[[fighter]]
+key = "penguinz0"
+name = "penguinz0"
+label = "PENGUINZ0"
+kind = "custom"
+slot = 118
+donor = "Goldeen"
+types = ["water"]
+stats = { hp = 45, atk = 67, def = 60, spa = 35, spd = 50, spe = 63 }
+
+[[fighter]]
+key = "catherine_the_great"
+name = "Catherine the Great"
+label = "CATHERINE"
+kind = "custom"
+slot = 79
+gender = "female"
+donor = "Slowpoke"
+types = ["water", "psychic"]
+stats = { hp = 90, atk = 65, def = 65, spa = 40, spd = 40, spe = 15 }
+
+[[fighter]]
+key = "baba_yaga"
+name = "Baba Yaga"
+label = "BABA YAGA"
+kind = "custom"
+slot = 116
+gender = "female"
+donor = "Horsea"
+types = ["water"]
+stats = { hp = 30, atk = 40, def = 70, spa = 70, spd = 25, spe = 60 }
+enabled = false   # owner, 2026-12-22: remove Baba Yaga
+
+[[fighter]]
+key = "krampus"
+name = "Krampus"
+label = "KRAMPUS"
+kind = "custom"
+slot = 117
+donor = "Seadra"
+types = ["water"]
+stats = { hp = 55, atk = 65, def = 95, spa = 95, spd = 45, spe = 85 }
+
+[[fighter]]
+key = "sigmund_freud"
+name = "Sigmund Freud"
+label = "FREUD"
+kind = "custom"
+slot = 133
+donor = "Eevee"
+types = ["normal"]
+stats = { hp = 55, atk = 55, def = 50, spa = 45, spd = 65, spe = 55 }
+
+[[fighter]]
+key = "friedrich_nietzsche"
+name = "Friedrich Nietzsche"
+label = "NIETZSCHE"
+kind = "custom"
+slot = 134
+donor = "Vaporeon"
+types = ["water"]
+stats = { hp = 130, atk = 65, def = 60, spa = 110, spd = 95, spe = 65 }
+
+[[fighter]]
+key = "mark_twain"
+name = "Mark Twain"
+label = "TWAIN"
+kind = "custom"
+slot = 139
+donor = "Omastar"
+types = ["rock", "water"]
+stats = { hp = 70, atk = 60, def = 125, spa = 115, spd = 70, spe = 55 }
+
+[[fighter]]
+key = "christopher_walken"
+name = "Christopher Walken"
+label = "WALKEN"
+kind = "custom"
+slot = 147
+donor = "Dratini"
+types = ["dragon"]
+stats = { hp = 41, atk = 64, def = 45, spa = 50, spd = 50, spe = 50 }
+
+[[fighter]]
+key = "wolfgang_puck"
+name = "Wolfgang Puck"
+label = "PUCK"
+kind = "custom"
+slot = 148
+donor = "Dragonair"
+types = ["dragon"]
+stats = { hp = 61, atk = 84, def = 65, spa = 70, spd = 70, spe = 70 }
+
+[[fighter]]
+key = "steve_irwin"
+name = "Steve Irwin"
+label = "IRWIN"
+kind = "custom"
+slot = 155
+donor = "Cyndaquil"
+types = ["fire"]
+stats = { hp = 39, atk = 52, def = 43, spa = 60, spd = 50, spe = 65 }
+
+[[fighter]]
+key = "muhammad_ali"
+name = "Muhammad Ali"
+label = "ALI"
+kind = "custom"
+slot = 156
+donor = "Quilava"
+types = ["fire"]
+stats = { hp = 58, atk = 64, def = 58, spa = 80, spd = 65, spe = 80 }
+
+[[fighter]]
+key = "xqc"
+name = "xQc"
+label = "XQC"
+kind = "custom"
+slot = 158
+donor = "Totodile"
+types = ["water"]
+stats = { hp = 50, atk = 65, def = 64, spa = 44, spd = 48, spe = 43 }
+
+[[fighter]]
+key = "markiplier"
+name = "Markiplier"
+label = "MARKIPLIER"
+kind = "custom"
+slot = 159
+donor = "Croconaw"
+types = ["water"]
+stats = { hp = 65, atk = 80, def = 80, spa = 59, spd = 63, spe = 58 }
+
+[[fighter]]
+key = "attila_the_hun"
+name = "Attila the Hun"
+label = "ATTILA"
+kind = "custom"
+slot = 67
+donor = "Machoke"
+types = ["fighting"]
+stats = { hp = 80, atk = 100, def = 70, spa = 50, spd = 60, spe = 45 }
+
+[[fighter]]
+key = "queen_victoria"
+name = "Queen Victoria"
+label = "VICTORIA"
+kind = "custom"
+slot = 69
+gender = "female"
+donor = "Bellsprout"
+types = ["grass", "poison"]
+stats = { hp = 50, atk = 75, def = 35, spa = 70, spd = 30, spe = 40 }
+
+[[fighter]]
+key = "winston_churchill"
+name = "Winston Churchill"
+label = "CHURCHILL"
+kind = "custom"
+slot = 71
+donor = "Victreebel"
+types = ["grass", "poison"]
+stats = { hp = 80, atk = 105, def = 65, spa = 100, spd = 70, spe = 70 }
+
+[[fighter]]
+key = "sun_tzu"
+name = "Sun Tzu"
+label = "SUN TZU"
+kind = "custom"
+slot = 72
+donor = "Tentacool"
+types = ["water", "poison"]
+stats = { hp = 40, atk = 40, def = 35, spa = 50, spd = 100, spe = 70 }
+
+[[fighter]]
+key = "billy_the_kid"
+name = "Billy the Kid"
+label = "BILLY KID"
+kind = "custom"
+slot = 75
+donor = "Graveler"
+types = ["rock", "ground"]
+stats = { hp = 55, atk = 95, def = 115, spa = 45, spd = 45, spe = 35 }
+
+[[fighter]]
+key = "charles_darwin"
+name = "Charles Darwin"
+label = "DARWIN"
+kind = "custom"
+slot = 86
+donor = "Seel"
+types = ["water"]
+stats = { hp = 65, atk = 45, def = 55, spa = 45, spd = 70, spe = 45 }
+
+[[fighter]]
+key = "marie_curie"
+name = "Marie Curie"
+label = "CURIE"
+kind = "custom"
+slot = 88
+gender = "female"
+donor = "Grimer"
+types = ["poison"]
+stats = { hp = 80, atk = 80, def = 50, spa = 40, spd = 50, spe = 25 }
+
+[[fighter]]
+key = "pablo_picasso"
+name = "Pablo Picasso"
+label = "PICASSO"
+kind = "custom"
+slot = 93
+donor = "Haunter"
+types = ["ghost", "poison"]
+stats = { hp = 45, atk = 50, def = 45, spa = 115, spd = 55, spe = 95 }
+
+[[fighter]]
+key = "frida_kahlo"
+name = "Frida Kahlo"
+label = "FRIDA"
+kind = "custom"
+slot = 119
+gender = "female"
+donor = "Seaking"
+types = ["water"]
+stats = { hp = 80, atk = 92, def = 65, spa = 65, spd = 80, spe = 68 }
+
+[[fighter]]
+key = "andy_warhol"
+enabled = false   # owner, 2026-12-22: remove Andy Warhol
+name = "Andy Warhol"
+label = "WARHOL"
+kind = "custom"
+slot = 126
+donor = "Magmar"
+types = ["fire"]
+stats = { hp = 65, atk = 95, def = 57, spa = 100, spd = 85, spe = 93 }
+
+[[fighter]]
+key = "edgar_degas"
+name = "Edgar Degas"
+label = "DEGAS"
+kind = "custom"
+slot = 129
+donor = "Magikarp"
+types = ["water"]
+stats = { hp = 20, atk = 10, def = 55, spa = 15, spd = 20, spe = 80 }
+enabled = false   # owner, 2026-12-22: remove Edgar Degas
+
+[[fighter]]
+key = "poseidon"
+name = "Poseidon"
+label = "POSEIDON"
+kind = "custom"
+slot = 132
+donor = "Ditto"
+types = ["normal"]
+stats = { hp = 48, atk = 48, def = 48, spa = 48, spd = 48, spe = 48 }
+
+[[fighter]]
+key = "achilles"
+name = "Achilles"
+label = "ACHILLES"
+kind = "custom"
+slot = 137
+donor = "Porygon"
+types = ["normal"]
+stats = { hp = 65, atk = 60, def = 70, spa = 85, spd = 75, spe = 40 }
+
+[[fighter]]
+key = "jeff_goldblum"
+name = "Jeff Goldblum"
+label = "GOLDBLUM"
+kind = "custom"
+slot = 138
+donor = "Omanyte"
+types = ["rock", "water"]
+stats = { hp = 35, atk = 40, def = 100, spa = 90, spd = 55, spe = 35 }
+
+[[fighter]]
+key = "bill_nye"
+name = "Bill Nye"
+label = "BILL NYE"
+kind = "custom"
+slot = 140
+donor = "Kabuto"
+types = ["rock", "water"]
+stats = { hp = 30, atk = 80, def = 90, spa = 55, spd = 45, spe = 55 }
+
+[[fighter]]
+key = "isaac_newton"
+name = "Isaac Newton"
+label = "NEWTON"
+kind = "custom"
+slot = 141
+donor = "Kabutops"
+types = ["rock", "water"]
+stats = { hp = 60, atk = 115, def = 105, spa = 65, spd = 70, spe = 80 }
+
+[[fighter]]
+key = "dolly_parton"
+name = "Dolly Parton"
+label = "DOLLY"
+kind = "custom"
+slot = 152
+gender = "female"
+donor = "Chikorita"
+types = ["grass"]
+stats = { hp = 45, atk = 49, def = 65, spa = 49, spd = 65, spe = 45 }
+
+[[fighter]]
+key = "plup"
+name = "Plup"
+label = "PLUP"
+kind = "custom"
+slot = 114
+donor = "Tangela"
+types = ["grass"]
+stats = { hp = 65, atk = 55, def = 115, spa = 100, spd = 40, spe = 60 }
+
+[[fighter]]
+key = "hades"
+name = "Hades"
+label = "HADES"
+kind = "custom"
+slot = 136
+donor = "Flareon"
+types = ["fire"]
+stats = { hp = 65, atk = 130, def = 60, spa = 95, spd = 110, spe = 65 }
+
+[[fighter]]
+key = "marie_antoinette"
+name = "Marie Antoinette"
+label = "ANTOINETTE"
+kind = "custom"
+slot = 83
+gender = "female"
+donor = "Farfetchd"
+types = ["normal", "flying"]
+stats = { hp = 52, atk = 90, def = 55, spa = 58, spd = 62, spe = 60 }
+
+[[fighter]]
+key = "emperor_hirohito"
+name = "Emperor Hirohito"
+label = "HIROHITO"
+kind = "custom"
+slot = 233
+donor = "Porygon2"
+types = ["normal"]
+stats = { hp = 85, atk = 80, def = 90, spa = 105, spd = 95, spe = 60 }
+
+[[fighter]]
+key = "tom_cruise"
+name = "Tom Cruise"
+label = "CRUISE"
+kind = "custom"
+slot = 202
+donor = "Wobbuffet"
+types = ["psychic"]
+stats = { hp = 190, atk = 33, def = 58, spa = 33, spd = 58, spe = 33 }
+
+[[fighter]]
+key = "beyonce"
+name = "Beyoncé"
+label = "BEYONCE"
+kind = "custom"
+slot = 219
+donor = "Magcargo"
+types = ["fire", "rock"]
+stats = { hp = 60, atk = 50, def = 120, spa = 90, spd = 80, spe = 30 }
+gender = "female"
+
+[[fighter]]
+key = "sabrina_carpenter"
+name = "Sabrina Carpenter"
+label = "SABRINA"
+kind = "custom"
+slot = 182
+donor = "Bellossom"
+types = ["grass"]
+stats = { hp = 75, atk = 80, def = 95, spa = 90, spd = 100, spe = 50 }
+gender = "female"
+
+[[fighter]]
+key = "tom_holland"
+name = "Tom Holland"
+label = "T.HOLLAND"
+kind = "custom"
+slot = 176
+donor = "Togetic"
+types = ["normal", "flying"]
+stats = { hp = 55, atk = 40, def = 85, spa = 80, spd = 105, spe = 40 }
+
+[[fighter]]
+key = "billie_eilish"
+name = "Billie Eilish"
+label = "BILLIE"
+kind = "custom"
+slot = 184
+donor = "Azumarill"
+types = ["water"]
+stats = { hp = 100, atk = 50, def = 80, spa = 60, spd = 80, spe = 50 }
+gender = "female"
+
+[[fighter]]
+key = "rihanna"
+name = "Rihanna"
+label = "RIHANNA"
+kind = "custom"
+slot = 215
+donor = "Sneasel"
+types = ["dark", "ice"]
+stats = { hp = 55, atk = 95, def = 55, spa = 35, spd = 75, spe = 115 }
+gender = "female"
+
+[[fighter]]
+key = "ariana_grande"
+name = "Ariana Grande"
+label = "ARIANA"
+kind = "custom"
+slot = 183
+donor = "Marill"
+types = ["water"]
+stats = { hp = 112, atk = 32, def = 80, spa = 32, spd = 80, spe = 64 }
+gender = "female"
+
+[[fighter]]
+key = "timothee_chalamet"
+name = "Timothée Chalamet"
+label = "CHALAMET"
+kind = "custom"
+slot = 172
+donor = "Pichu"
+types = ["electric"]
+stats = { hp = 39, atk = 78, def = 29, spa = 68, spd = 68, spe = 117 }
+
+[[fighter]]
+key = "bruno_mars"
+name = "Bruno Mars"
+label = "BRUNO MARS"
+kind = "custom"
+slot = 120
+donor = "Staryu"
+types = ["water"]
+stats = { hp = 35, atk = 53, def = 65, spa = 82, spd = 65, spe = 100 }
+
+[[fighter]]
+key = "adam_sandler"
+name = "Adam Sandler"
+label = "SANDLER"
+kind = "custom"
+slot = 50
+donor = "Diglett"
+types = ["ground"]
+stats = { hp = 15, atk = 83, def = 38, spa = 53, spd = 68, spe = 143 }
+
+[[fighter]]
+key = "miley_cyrus"
+name = "Miley Cyrus"
+label = "MILEY"
+kind = "custom"
+slot = 210
+donor = "Granbull"
+types = ["normal"]
+stats = { hp = 90, atk = 120, def = 75, spa = 60, spd = 60, spe = 45 }
+gender = "female"
+
+[[fighter]]
+key = "david_beckham"
+name = "David Beckham"
+label = "BECKHAM"
+kind = "custom"
+slot = 246
+donor = "Larvitar"
+types = ["rock", "ground"]
+stats = { hp = 67, atk = 85, def = 67, spa = 60, spd = 67, spe = 55 }
+
+[[fighter]]
+key = "harry_styles"
+name = "Harry Styles"
+label = "STYLES"
+kind = "custom"
+slot = 221
+donor = "Piloswine"
+types = ["ice", "ground"]
+stats = { hp = 100, atk = 100, def = 80, spa = 60, spd = 60, spe = 50 }
+
+[[fighter]]
+key = "ryan_gosling"
+name = "Ryan Gosling"
+label = "GOSLING"
+kind = "custom"
+slot = 106
+donor = "Hitmonlee"
+types = ["fighting"]
+stats = { hp = 50, atk = 120, def = 53, spa = 35, spd = 110, spe = 87 }
+
+[[fighter]]
+key = "chris_hemsworth"
+name = "Chris Hemsworth"
+label = "HEMSWORTH"
+kind = "custom"
+slot = 170
+donor = "Chinchou"
+types = ["water", "electric"]
+stats = { hp = 91, atk = 46, def = 46, spa = 68, spd = 68, spe = 81 }
+
+[[fighter]]
+key = "patrick_mahomes"
+name = "Patrick Mahomes"
+label = "MAHOMES"
+kind = "custom"
+slot = 135
+donor = "Jolteon"
+types = ["electric"]
+stats = { hp = 65, atk = 65, def = 60, spa = 110, spd = 95, spe = 130 }
+
+[[fighter]]
+key = "paul_mccartney"
+name = "Paul McCartney"
+label = "MCCARTNEY"
+kind = "custom"
+slot = 51
+donor = "Dugtrio"
+types = ["ground"]
+stats = { hp = 35, atk = 100, def = 50, spa = 50, spd = 70, spe = 120 }
+
+[[fighter]]
+key = "hugh_jackman"
+name = "Hugh Jackman"
+label = "JACKMAN"
+kind = "custom"
+slot = 224
+donor = "Octillery"
+types = ["water"]
+stats = { hp = 75, atk = 105, def = 75, spa = 105, spd = 75, spe = 45 }
+
+[[fighter]]
+key = "taylor_swift"
+name = "Taylor Swift"
+label = "SWIFT"
+kind = "custom"
+slot = 29
+donor = "Nidoran-F"
+types = ["poison"]
+stats = { hp = 80, atk = 68, def = 76, spa = 58, spd = 58, spe = 60 }
+gender = "female"
+
+[[fighter]]
+key = "dua_lipa"
+name = "Dua Lipa"
+label = "DUA LIPA"
+kind = "custom"
+slot = 240
+donor = "Magby"
+types = ["fire"]
+stats = { hp = 49, atk = 82, def = 41, spa = 77, spd = 60, spe = 91 }
+gender = "female"
+
+[[fighter]]
+key = "zendaya"
+name = "Zendaya"
+label = "ZENDAYA"
+kind = "custom"
+slot = 234
+donor = "Stantler"
+types = ["normal"]
+stats = { hp = 73, atk = 95, def = 62, spa = 85, spd = 65, spe = 85 }
+gender = "female"
+
+[[fighter]]
+key = "robert_pattinson"
+name = "Robert Pattinson"
+label = "PATTINSON"
+kind = "custom"
+slot = 177
+donor = "Natu"
+types = ["psychic", "flying"]
+stats = { hp = 50, atk = 62, def = 56, spa = 88, spd = 56, spe = 88 }
+
+[[fighter]]
+key = "margot_robbie"
+name = "Margot Robbie"
+label = "ROBBIE"
+kind = "custom"
+slot = 194
+donor = "Wooper"
+types = ["water", "ground"]
+stats = { hp = 105, atk = 86, def = 86, spa = 48, spd = 48, spe = 29 }
+gender = "female"
+
+[[fighter]]
+key = "emma_stone"
+name = "Emma Stone"
+label = "EMMA STONE"
+kind = "custom"
+slot = 31
+donor = "Nidoqueen"
+types = ["poison", "ground"]
+stats = { hp = 90, atk = 92, def = 87, spa = 75, spd = 85, spe = 76 }
+gender = "female"
+
+[[fighter]]
+key = "jenna_ortega"
+name = "Jenna Ortega"
+label = "ORTEGA"
+kind = "custom"
+slot = 115
+donor = "Kangaskhan"
+types = ["normal"]
+stats = { hp = 105, atk = 95, def = 80, spa = 40, spd = 80, spe = 90 }
+gender = "female"
+
+[[fighter]]
+key = "travis_kelce"
+name = "Travis Kelce"
+label = "KELCE"
+kind = "custom"
+slot = 166
+donor = "Ledian"
+types = ["bug", "flying"]
+stats = { hp = 56, atk = 36, def = 51, spa = 56, spd = 113, spe = 87 }

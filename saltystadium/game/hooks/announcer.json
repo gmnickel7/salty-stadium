@@ -1,0 +1,16 @@
+{
+ "name": "announcer",
+ "description": "Announcer says \"Oh, it's <name>!\" when each side's first Pokemon comes out. The stock game only says it for Pokemon sent out after turn 0 (switch-ins), which a 1v1 never has. At turn 0 Announcer_CommentOnSendOut now queues just the name call-out (first visit) and returns; running its whole turn>0 body there stalls the battle.",
+ "hooks": [
+  {"va": "0x8002B7AC", "expect": "0x110001A0", "write": "0x1100F342",
+   "why": "Announcer_CommentOnSendOut: 'beqz turn_counter, epilogue' now branches to the trampoline at 0x800284B8 (delay slot unchanged)"},
+  {"va": "0x800284B8", "expect": "0x00000000", "write": "0x0801E271", "why": "trampoline in the padding before func_800284C0: j 0x800789C4"},
+  {"va": "0x800284BC", "expect": "0x00000000", "write": "0x00000000", "why": "trampoline delay slot"},
+  {"va": "0x800789C4", "expect": "0x0C01CF38", "write": "0x11400003", "why": "turn-0 stub (dead tail of osReadHost after fb_stub): skip unless first visit (t2)"},
+  {"va": "0x800789C8", "expect": "0x24060001", "write": "0x00000000", "why": "delay slot"},
+  {"va": "0x800789CC", "expect": "0x8FBF001C", "write": "0x0C00C535", "why": "jal Audio_QueueCommand"},
+  {"va": "0x800789D0", "expect": "0x8FB00018", "write": "0x24E4313F", "why": "a0 = species + 0x313F: font 5 line 0x3140 + species-1, 'Oh, it's <name>!'"},
+  {"va": "0x800789D4", "expect": "0x27BD0030", "write": "0x0800AF8C", "why": "j 0x8002BE30, the function epilogue (no live temporaries there)"},
+  {"va": "0x800789D8", "expect": "0x03E00008", "write": "0x00000000", "why": "delay slot"}
+ ]
+}

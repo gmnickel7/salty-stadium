@@ -1,0 +1,66 @@
+{
+ "name": "battlemusic",
+ "description": "Battle-music override: RAM word 0x80077310 = (song id + 1) makes the game's next music start play that song instead, once, then the word clears.",
+ "hooks": [
+  {
+   "va": "0x80021ED8",
+   "expect": "0x27BDFFC8",
+   "write": "0x0801DCC5",
+   "why": "music start: go through the battle-music override stub"
+  },
+  {
+   "va": "0x80021EDC",
+   "expect": "0xAFB00018",
+   "write": "0x3C198007",
+   "why": "(delay slot) t9 = 0x80070000 for the stub"
+  },
+  {
+   "va": "0x80077310",
+   "expect": "0x27BDFFE0",
+   "write": "0x00000000",
+   "why": "override word (in osInitRdb, never called): host writes song id + 1"
+  },
+  {
+   "va": "0x80077314",
+   "expect": "0xAFA40020",
+   "write": "0x8F387310",
+   "why": "battle-music override stub (in osInitRdb, never called)"
+  },
+  {
+   "va": "0x80077318",
+   "expect": "0xAFA50024",
+   "write": "0x13000003",
+   "why": "battle-music override stub (in osInitRdb, never called)"
+  },
+  {
+   "va": "0x8007731C",
+   "expect": "0x8FAE0024",
+   "write": "0x27BDFFC8",
+   "why": "battle-music override stub (in osInitRdb, never called)"
+  },
+  {
+   "va": "0x80077320",
+   "expect": "0x8FB80020",
+   "write": "0x2704FFFF",
+   "why": "battle-music override stub (in osInitRdb, never called)"
+  },
+  {
+   "va": "0x80077324",
+   "expect": "0xAFBF0014",
+   "write": "0xAF207310",
+   "why": "battle-music override stub (in osInitRdb, never called)"
+  },
+  {
+   "va": "0x80077328",
+   "expect": "0x000E7882",
+   "write": "0x080087B8",
+   "why": "battle-music override stub (in osInitRdb, never called)"
+  },
+  {
+   "va": "0x8007732C",
+   "expect": "0x33190003",
+   "write": "0xAFB00018",
+   "why": "battle-music override stub (in osInitRdb, never called)"
+  }
+ ]
+}

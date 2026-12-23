@@ -1,0 +1,38 @@
+Salty Stadium: Source-Available, View-Only License
+
+Copyright (c) 2026 gmnickel7. All rights reserved.
+
+This is not an open source license. The source code in this repository is
+published so that people can read it and learn from it. No other rights are
+granted.
+
+1. Permitted. You may view and read the source code on GitHub, and you may
+   fork it on GitHub only as GitHub's Terms of Service require.
+
+2. Not permitted. Without the copyright holder's prior written permission,
+   you may not:
+   a. run, execute, install, deploy, host or operate the software or any
+      part of it, in whole or in part, for any purpose, including private,
+      personal, test, research or non-commercial use;
+   b. remove, disable, alter or work around the owner check (owner.py) or
+      any other access control in the software;
+   c. copy, modify, merge, translate or create derivative works of it;
+   d. distribute, sublicense, sell or make it available to others, including
+      as a hosted service or as a live stream, broadcast or betting game; or
+   e. use it, or any output of it, to train or tune a machine-learning model.
+
+3. Contributions. Issues and pull requests may be closed without review. By
+   submitting a contribution you grant the copyright holder a perpetual,
+   irrevocable, worldwide, royalty-free license to use it in any way.
+
+4. Third-party material. This repository contains no game ROMs, game code or
+   save data. Pokemon and Pokemon Stadium are trademarks of their respective
+   owners; this project is not affiliated with or endorsed by them. Nothing
+   here grants any right to any third party's material.
+
+5. Termination. Any use outside section 1 ends every permission under this
+   license automatically.
+
+6. No warranty. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+   KIND. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
+   DAMAGES OR OTHER LIABILITY ARISING FROM OR IN CONNECTION WITH THE SOFTWARE.

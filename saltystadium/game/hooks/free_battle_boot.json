@@ -1,0 +1,294 @@
+{
+ "name": "free_battle_boot",
+ "description": "Boot directly into Free Battle player select, with pads initialised, and stay there.",
+ "hooks": [
+  {
+   "va": "0x80064F20",
+   "expect": "0x24040011",
+   "write": "0x24040010",
+   "why": "boot straight into Free Battle (mode 0x10) instead of the intro (0x11)"
+  },
+  {
+   "va": "0x800651B4",
+   "expect": "0x0C01A385",
+   "write": "0x0C01E244",
+   "why": "Free Battle case calls our stub first (Transfer Pak state + pad setup)"
+  },
+  {
+   "va": "0x80069334",
+   "expect": "0x24040003",
+   "write": "0x24040010",
+   "why": "leaving Free Battle returns to Free Battle, not the removed island menu"
+  },
+  {
+   "va": "0x80078910",
+   "expect": "0x27BDFFD0",
+   "write": "0x27BDFFD8",
+   "why": "fb_stub (in unused osReadHost)"
+  },
+  {
+   "va": "0x80078914",
+   "expect": "0x3C0E800A",
+   "write": "0xAFBF0024",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078918",
+   "expect": "0x8DCE1320",
+   "write": "0xAFA40010",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x8007891C",
+   "expect": "0xAFBF001C",
+   "write": "0xAFA50014",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078920",
+   "expect": "0xAFA40030",
+   "write": "0xAFA60018",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078924",
+   "expect": "0xAFA50034",
+   "write": "0xAFA7001C",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078928",
+   "expect": "0xAFB00018",
+   "write": "0x3C088013",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x8007892C",
+   "expect": "0x15C0000F",
+   "write": "0x25088570",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078930",
+   "expect": "0xAFA00028",
+   "write": "0x24090080",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078934",
+   "expect": "0x3C048013",
+   "write": "0xA1090000",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078938",
+   "expect": "0x3C058013",
+   "write": "0x24090001",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x8007893C",
+   "expect": "0x24A5B898",
+   "write": "0xA1090005",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078940",
+   "expect": "0x2484B880",
+   "write": "0x0C015E51",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078944",
+   "expect": "0x0C01F040",
+   "write": "0x24040000",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078948",
+   "expect": "0x24060001",
+   "write": "0x3C088013",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x8007894C",
+   "expect": "0x3C058013",
+   "write": "0x250885E0",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078950",
+   "expect": "0x24A5B880",
+   "write": "0x24090080",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078954",
+   "expect": "0x2404000F",
+   "write": "0xA1090000",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078958",
+   "expect": "0x0C01EB80",
+   "write": "0x24090001",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x8007895C",
+   "expect": "0x00003025",
+   "write": "0xA1090005",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078960",
+   "expect": "0x240F0001",
+   "write": "0x0C015E51",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078964",
+   "expect": "0x3C01800A",
+   "write": "0x24040001",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078968",
+   "expect": "0xAC2F1320",
+   "write": "0x3C088013",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x8007896C",
+   "expect": "0x8FB80030",
+   "write": "0x25088650",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078970",
+   "expect": "0x8FA80028",
+   "write": "0x24090080",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078974",
+   "expect": "0x3C018013",
+   "write": "0xA1090000",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078978",
+   "expect": "0x8FB90034",
+   "write": "0x24090001",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x8007897C",
+   "expect": "0xAC38B89C",
+   "write": "0xA1090005",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078980",
+   "expect": "0x3C018013",
+   "write": "0x0C015E51",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078984",
+   "expect": "0x1500000C",
+   "write": "0x24040002",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078988",
+   "expect": "0xAC39B8A0",
+   "write": "0x3C088013",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x8007898C",
+   "expect": "0x27A4002C",
+   "write": "0x250886C0",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078990",
+   "expect": "0x24050001",
+   "write": "0x24090080",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078994",
+   "expect": "0x0C01FBC8",
+   "write": "0xA1090000",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x80078998",
+   "expect": "0x24060005",
+   "write": "0x24090001",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x8007899C",
+   "expect": "0x8FA90028",
+   "write": "0xA1090005",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x800789A0",
+   "expect": "0x00408025",
+   "write": "0x0C015E51",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x800789A4",
+   "expect": "0x01305021",
+   "write": "0x24040003",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x800789A8",
+   "expect": "0xAFAA0028",
+   "write": "0x8FA40010",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x800789AC",
+   "expect": "0x8FAB0028",
+   "write": "0x8FA50014",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x800789B0",
+   "expect": "0x1160FFF6",
+   "write": "0x8FA60018",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x800789B4",
+   "expect": "0x00000000",
+   "write": "0x8FA7001C",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x800789B8",
+   "expect": "0x3C048013",
+   "write": "0x8FBF0024",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x800789BC",
+   "expect": "0x2484B880",
+   "write": "0x0801A385",
+   "why": "fb_stub"
+  },
+  {
+   "va": "0x800789C0",
+   "expect": "0x00002825",
+   "write": "0x27BD0028",
+   "why": "fb_stub"
+  }
+ ]
+}

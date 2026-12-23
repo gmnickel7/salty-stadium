@@ -1,0 +1,362 @@
+{
+ "_help": "Each entry is one button in the launcher. To add a run or test, add an entry; no code changes. kind: task (runs and finishes) or service (keeps running until Stop). args are passed to Python; placeholders: {root} project folder, {runs} the runs folder, {settings} adds --settings settings.toml when that file exists. open: pages to open once the service prints 'overlay:'. confirm: a yes/no question asked before the button runs.",
+ "groups": [
+  {
+   "name": "Salty Stadium",
+   "actions": [
+    {
+     "id": "start_private",
+     "label": "Start Salty Stadium (private)",
+     "kind": "service",
+     "description": "Everything together on the real game: OBS showing the game with the overlay, the director with 30 simulated viewers, and the test chat page. Runs under the watchdog, which restarts anything that crashes or hangs and sends an alert. Private: nothing goes to Twitch, nothing is streamed or recorded. Stop ends it all.",
+     "args": [
+      "-m",
+      "saltystadium.start",
+      "--gamedata",
+      "{runs}/gamedata",
+      "--recordings",
+      "{runs}/recordings",
+      "{settings}"
+     ],
+     "open": [
+      "http://127.0.0.1:8377/panel"
+     ],
+     "open_after_s": 10
+    }
+   ]
+  },
+  {
+   "name": "Twitch",
+   "actions": [
+    {
+     "id": "go_live",
+     "label": "GO LIVE on Twitch",
+     "kind": "service",
+     "description": "Goes live for real: the game in OBS with the overlay, streamed to your Twitch channel, and the chat bot taking real viewers' bets (no simulated viewers, game sound at 100%). Runs under the watchdog. Stop ends the stream. Needs the two buttons below done once.",
+     "confirm": "This starts a PUBLIC broadcast on your Twitch channel. Go live now?",
+     "args": [
+      "-m",
+      "saltystadium.start",
+      "--live",
+      "--gamedata",
+      "{runs}/gamedata",
+      "--recordings",
+      "{runs}/recordings",
+      "{settings}"
+     ]
+    },
+    {
+     "id": "chat_window",
+     "label": "Chat window",
+     "kind": "service",
+     "description": "A small read-only window showing the live Twitch chat, read from the running stream. Stays on top; A-/A+ change the text size. Needs the stream running; it waits and reconnects otherwise.",
+     "args": [
+      "-m",
+      "saltystadium.chatwindow"
+     ]
+    },
+    {
+     "id": "twitch_auth",
+     "label": "Connect the Twitch chat bot",
+     "kind": "task",
+     "description": "Prints a twitch.tv/activate link (it doesn't open a browser): open it in the browser or private window you use for Twitch, sign in as saltystadium and approve the bot. Saves the bot's tokens on this PC only (outside the project folder). Run again if the bot ever stops connecting.",
+     "args": [
+      "-m",
+      "saltystadium.twitch_auth",
+      "--channel",
+      "saltystadium",
+      "{settings}"
+     ]
+    },
+    {
+     "id": "stream_key",
+     "label": "Set Twitch stream key",
+     "kind": "task",
+     "description": "A hidden-text box for your Twitch stream key. It is saved only in this PC's private OBS profile, never in the project.",
+     "args": [
+      "-m",
+      "saltystadium.obs",
+      "streamkey"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Watch it run",
+   "actions": [
+    {
+     "id": "serve",
+     "label": "Private run",
+     "kind": "service",
+     "description": "Simulated fights with 30 simulated viewers. Opens the test chat page, where you can bet as any name, and the overlay.",
+     "args": [
+      "-m",
+      "saltystadium.stream",
+      "serve",
+      "--viewers",
+      "30",
+      "{settings}"
+     ],
+     "open": [
+      "http://127.0.0.1:8377/panel"
+     ]
+    },
+    {
+     "id": "serve_fast",
+     "label": "Private run, 10x speed",
+     "kind": "service",
+     "description": "Same as the private run, ten times faster, with a fresh database.",
+     "args": [
+      "-m",
+      "saltystadium.stream",
+      "serve",
+      "--viewers",
+      "60",
+      "--scale",
+      "0.1",
+      "--fresh",
+      "{settings}"
+     ],
+     "open": [
+      "http://127.0.0.1:8377/panel"
+     ]
+    },
+    {
+     "id": "watchdog",
+     "label": "Private run under the watchdog",
+     "kind": "service",
+     "description": "The private run, supervised: the watchdog restarts it if it crashes and sends alerts.",
+     "args": [
+      "-m",
+      "saltystadium.stream",
+      "watchdog",
+      "{settings}"
+     ],
+     "open": [
+      "http://127.0.0.1:8377/panel"
+     ],
+     "open_after_s": 4
+    }
+   ]
+  },
+  {
+   "name": "Real game",
+   "actions": [
+    {
+     "id": "game_serve",
+     "label": "Private run on the real game",
+     "kind": "service",
+     "description": "The full private run (betting, overlay, test chat, 30 simulated viewers) with real Pokemon Stadium 2 battles in an emulator window. Opens the test chat page. First run sets up the game (about 3 minutes).",
+     "args": [
+      "-m",
+      "saltystadium.stream",
+      "serve",
+      "--game",
+      "real",
+      "--gamedata",
+      "{runs}/gamedata",
+      "--viewers",
+      "30",
+      "{settings}"
+     ],
+     "open": [
+      "http://127.0.0.1:8377/panel"
+     ]
+    },
+    {
+     "id": "game_fight",
+     "label": "Real game: one fight",
+     "kind": "task",
+     "description": "Two random fighters battle in Pokemon Stadium 2, both sides picking random moves, in an emulator window. Prints the winner. The first run downloads the emulator, asks for your ROM if it can't find it, and builds the game (about 3 minutes).",
+     "args": [
+      "-m",
+      "saltystadium.game",
+      "fight",
+      "--out",
+      "{runs}/gamedata"
+     ]
+    },
+    {
+     "id": "game_run",
+     "label": "Real game: 3 betting matches",
+     "kind": "task",
+     "description": "The betting director on the real game: 3 matches with 50 simulated viewers betting, then a ledger audit. Nothing connects to Twitch.",
+     "args": [
+      "-m",
+      "saltystadium.game",
+      "run",
+      "--matches",
+      "3",
+      "--out",
+      "{runs}/gamedata",
+      "{settings}"
+     ]
+    },
+    {
+     "id": "obs_record",
+     "label": "Record a 3-minute test video",
+     "kind": "task",
+     "description": "Private run on the real game shown in OBS (game window with the overlay on top), recorded to runs/recordings, then everything stops and the video opens. First time downloads a portable OBS (about 240 MB) kept apart from any OBS you have. Nothing is streamed.",
+     "args": [
+      "-m",
+      "saltystadium.obs",
+      "record",
+      "--seconds",
+      "180",
+      "--gamedata",
+      "{runs}/gamedata",
+      "--out",
+      "{runs}/recordings",
+      "{settings}"
+     ]
+    },
+    {
+     "id": "obs_open",
+     "label": "Open OBS with the stream scene",
+     "kind": "service",
+     "description": "Opens the portable OBS on the stream scene, to watch 'Private run on the real game'. Nothing is recorded or streamed unless you press a button in OBS.",
+     "args": [
+      "-m",
+      "saltystadium.obs",
+      "open",
+      "--out",
+      "{runs}/recordings",
+      "{settings}"
+     ]
+    },
+    {
+     "id": "showcase",
+     "label": "Preview the characters in the game",
+     "kind": "task",
+     "description": "Builds the game with data/characters.yaml and takes a real in-game screenshot of every character as it comes out, five per picture. Pictures go to runs/showcase (the folder opens when done). About 3 minutes plus 20 seconds per pair.",
+     "args": [
+      "-m",
+      "saltystadium.game.showcase",
+      "--out",
+      "{runs}/showcase"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tests",
+   "actions": [
+    {
+     "id": "tests",
+     "label": "Run all tests",
+     "kind": "task",
+     "description": "Every unit test in the project. Takes a few seconds.",
+     "args": [
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "{root}/tests",
+      "-t",
+      "{root}"
+     ],
+     "cwd": "{root}"
+    },
+    {
+     "id": "roster_check",
+     "label": "Check the fighter pool",
+     "kind": "task",
+     "description": "Checks that only the 11 legendaries, Pikachu, Blissey and the 50 colour characters can be picked, each with 4 random moves at level 100.",
+     "args": [
+      "-m",
+      "unittest",
+      "-v",
+      "tests.test_roster"
+     ],
+     "cwd": "{root}"
+    },
+    {
+     "id": "sim",
+     "label": "Simulate 1,000 matches",
+     "kind": "task",
+     "description": "Fast simulated matches with 300 viewers, then a full ledger audit. About 1 minute.",
+     "args": [
+      "-m",
+      "saltystadium",
+      "sim",
+      "--matches",
+      "1000",
+      "--quiet",
+      "{settings}"
+     ]
+    },
+    {
+     "id": "loadtest",
+     "label": "Load test: 5,000 viewers",
+     "kind": "task",
+     "description": "5,000 simulated viewers all betting inside 2 seconds, 20 matches.",
+     "args": [
+      "-m",
+      "saltystadium",
+      "loadtest",
+      "--viewers",
+      "5000",
+      "{settings}"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Alerts and settings",
+   "actions": [
+    {
+     "id": "alert_test",
+     "label": "Send a test alert",
+     "kind": "task",
+     "description": "Writes one test alert to the alert log in the runs folder.",
+     "args": [
+      "-m",
+      "saltystadium.stream",
+      "alert-test",
+      "{settings}"
+     ]
+    },
+    {
+     "id": "settings",
+     "label": "Edit settings",
+     "kind": "builtin",
+     "builtin": "open_settings",
+     "description": "Opens settings.toml (made from the example the first time)."
+    },
+    {
+     "id": "runs",
+     "label": "Open runs folder",
+     "kind": "builtin",
+     "builtin": "open_runs",
+     "description": "Databases, status file, alert log and event logs from local runs."
+    }
+   ]
+  },
+  {
+   "name": "Chat safety",
+   "actions": [
+    {
+     "id": "chat_safety_on",
+     "label": "Apply chat safety settings",
+     "kind": "task",
+     "description": "Turns on Twitch AutoMod (level 3) and adds the blocked words in data/blocked_terms.txt to the channel. Safe to run again.",
+     "args": [
+      "-m",
+      "saltystadium.chat_safety"
+     ]
+    },
+    {
+     "id": "chat_safety_off",
+     "label": "Undo chat safety settings",
+     "kind": "task",
+     "description": "Turns AutoMod off and removes the blocked words this added.",
+     "args": [
+      "-m",
+      "saltystadium.chat_safety",
+      "--off"
+     ]
+    }
+   ]
+  }
+ ]
+}

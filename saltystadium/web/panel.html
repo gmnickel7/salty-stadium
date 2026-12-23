@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salty Stadium: private test chat</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#12141a;color:#eceef2;font:15px/1.4 system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:16px;max-width:1500px;margin:0 auto}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
+.frame iframe{position:absolute;top:0;left:0;width:1920px;height:1080px;border:0;transform-origin:0 0}
+h1{font-size:18px;margin:0 0 4px}h2{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:#9aa1ad;margin:14px 0 6px}
+p.note{color:#9aa1ad;margin:0 0 10px}
+form{display:flex;gap:6px}
+input{background:#1c1f27;border:1px solid #2c303b;color:inherit;border-radius:8px;padding:8px 10px;font:inherit;min-width:0}
+#user{width:120px}#text{flex:1}
+button{background:#2b6cff;border:0;color:#fff;border-radius:8px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.quick button{background:#262a34}
+ul{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto;background:#181b22;border-radius:8px}
+li{padding:5px 10px;border-top:1px solid #222631;overflow-wrap:anywhere}
+li:first-child{border-top:0}
+.v{font-size:12px;padding:1px 6px;border-radius:4px;margin-left:6px;background:#2c303b;color:#9aa1ad}
+.v.ok{background:#1f5a3c;color:#bff0d4}
+pre{background:#181b22;border-radius:8px;padding:8px;font-size:12px;overflow:auto;margin:0}
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <div class="frame" id="frame"><iframe src="/?preview" title="overlay preview"></iframe></div>
+  </section>
+  <section>
+    <h1>Private test chat</h1>
+    <p class="note">Only this computer can open this page. Type as any viewer name; lines go through the same checks as Twitch chat.</p>
+    <form id="f">
+      <input id="user" value="alice" maxlength="25" autocomplete="off" aria-label="viewer name">
+      <input id="text" placeholder="!b 100" maxlength="200" autocomplete="off" aria-label="message">
+      <button>Send</button>
+    </form>
+    <div class="quick" id="quick"></div>
+    <h2>Your lines</h2><ul id="lines"></ul>
+    <h2>Bot messages (kept local)</h2><ul id="bot"></ul>
+    <h2>Gateway</h2><pre id="gw"></pre>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+function fit(){ const f=$("frame"); f.firstElementChild.style.transform="scale("+(f.clientWidth/1920)+")"; }
+addEventListener("resize", fit); fit();
+for (const q of ["!b 100","!g 100","!tie 50","!b all","!g 25%","!unbet","!balance","!bal","!top"]){
+  const b=document.createElement("button"); b.type="button"; b.textContent=q;
+  b.addEventListener("click", () => say(q)); $("quick").append(b);
+}
+async function say(text){
+  const user=$("user").value.trim().toLowerCase();
+  await fetch("/panel/say",{method:"POST",headers:{"Content-Type":"application/json","X-Salty":"1"},body:JSON.stringify({user,text})});
+  refresh();
+}
+$("f").addEventListener("submit", e => { e.preventDefault(); const t=$("text").value; if(t){ say(t); $("text").value=""; } });
+function li(text, verdict){ const e=document.createElement("li"); e.textContent=text;
+  if(verdict){ const v=document.createElement("span"); v.className="v"+(verdict==="ok"?" ok":""); v.textContent=verdict; e.append(v);} return e; }
+async function refresh(){
+  try{
+    const d = await (await fetch("/panel/feed")).json();
+    $("lines").replaceChildren(...d.lines.slice().reverse().map(l => li(l.user+": "+l.text, l.verdict)));
+    $("bot").replaceChildren(...d.bot.slice().reverse().map(t => li(t)));
+    $("gw").textContent = JSON.stringify(d.gateway, null, 1);
+  }catch(e){}
+}
+setInterval(refresh, 1000); refresh();
+</script>
+</body>
+</html>

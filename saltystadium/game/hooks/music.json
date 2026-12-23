@@ -1,0 +1,96 @@
+{
+ "name": "music",
+ "description": "Music mailbox: the host writes (music id + 1) to RAM 0x800789DC (a dead word of osReadHost); the next frame the game starts that background music (0x80021ED8) and clears the word.",
+ "hooks": [
+  {
+   "va": "0x800187AC",
+   "expect": "0x3C038012",
+   "write": "0x08009219",
+   "why": "per-frame audio flush: jump to the music mailbox stub first"
+  },
+  {
+   "va": "0x80024864",
+   "expect": "0x27BDFFE8",
+   "write": "0x3C098008",
+   "why": "music stub (in Audio_IsCryPlaying, which has no callers)"
+  },
+  {
+   "va": "0x80024868",
+   "expect": "0xAFBF0014",
+   "write": "0x8D2489DC",
+   "why": "music stub"
+  },
+  {
+   "va": "0x8002486C",
+   "expect": "0x24040004",
+   "write": "0x10800008",
+   "why": "music stub"
+  },
+  {
+   "va": "0x80024870",
+   "expect": "0x00002825",
+   "write": "0x00000000",
+   "why": "music stub"
+  },
+  {
+   "va": "0x80024874",
+   "expect": "0x0C00648C",
+   "write": "0xAD2089DC",
+   "why": "music stub"
+  },
+  {
+   "va": "0x80024878",
+   "expect": "0x00003025",
+   "write": "0x27BDFFE8",
+   "why": "music stub"
+  },
+  {
+   "va": "0x8002487C",
+   "expect": "0x10400003",
+   "write": "0xAFBF0014",
+   "why": "music stub"
+  },
+  {
+   "va": "0x80024880",
+   "expect": "0x8FBF0014",
+   "write": "0x0C0087B6",
+   "why": "music stub"
+  },
+  {
+   "va": "0x80024884",
+   "expect": "0x10000002",
+   "write": "0x2484FFFF",
+   "why": "music stub"
+  },
+  {
+   "va": "0x80024888",
+   "expect": "0x24020001",
+   "write": "0x8FBF0014",
+   "why": "music stub"
+  },
+  {
+   "va": "0x8002488C",
+   "expect": "0x00001025",
+   "write": "0x27BD0018",
+   "why": "music stub"
+  },
+  {
+   "va": "0x80024890",
+   "expect": "0x03E00008",
+   "write": "0x3C038012",
+   "why": "music stub"
+  },
+  {
+   "va": "0x80024894",
+   "expect": "0x27BD0018",
+   "write": "0x080061EC",
+   "why": "music stub"
+  },
+  {
+   "va": "0x80024898",
+   "expect": "0x00000000",
+   "write": "0x00000000",
+   "why": "music stub"
+  }
+ ]
+}

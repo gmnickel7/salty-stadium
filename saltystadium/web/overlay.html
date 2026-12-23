@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Salty Stadium overlay</title>
+<style>
+/* Layout: 1920x1080. The game is 4:3 (1440x1080) in the middle, so it has a 240 px bar on each side.
+   Everything lives in those two bars. The game itself is only covered between fights (#cover), so the
+   game's team screen never shows: a victory screen first, then the next matchup until the fight starts. Every box has a fixed size
+   and position: only the text and bar fills inside them change. */
+:root{
+  --side:240px;
+  /* Team colours match the game's own 1P/2P plates: left corner (1P) blue, right corner (2P) green.
+     Inside, the corners keep their old keys "red" (left) and "blue" (right) in the game worker, ledger,
+     pools and class names; only colours and labels changed. --p1 is the left corner, --p2 the right. */
+  --p1:#3d8bff;--p1-d:#173a78;--p2:#35d06b;--p2-d:#14612f;
+  --bg:#0b0d12;--panel:#151821;--line:#242836;--fg:#f4f5f7;--mut:#9aa1ad;--gold:#f5c451;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{position:relative}   /* everything anchors to the 1920x1080 page, not the window */
+html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;color:var(--fg);
+  font:500 17px/1.25 "Inter","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body.preview #game{display:block}
+#game{display:none;position:absolute;left:var(--side);top:0;width:1440px;height:1080px;
+  background:repeating-linear-gradient(45deg,#2a3242 0 24px,#262d3b 24px 48px);
+  color:#56607a;font-size:40px;font-weight:800;text-align:center;line-height:1080px}
+.col{position:absolute;top:0;width:var(--side);height:1080px;background:var(--bg);padding:12px 10px;
+  display:grid;grid-template-rows:150px 396px 1fr;gap:10px}
+#left{left:0}#right{right:0}
+.box{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:10px 12px;overflow:hidden;min-height:0}
+h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:6px;font-weight:800}
+
+/* status */
+#status{text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px}
+#phase{align-self:center;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  padding:3px 10px;border-radius:999px;background:#2a2e3a}
+#phase.open{background:#1f7a4d}#phase.locked,#phase.fighting{background:#8a5a00}
+#phase.result{background:#3a3f4b}#phase.aborted{background:#7d1f27}
+#big{font-size:44px;font-weight:900;height:54px;line-height:54px;white-space:nowrap;overflow:hidden}
+#big.red{color:var(--p1)}#big.blue{color:var(--p2)}#big.small{font-size:26px}
+#sub{font-size:14px;color:var(--mut);height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#timebar{height:4px;border-radius:2px;background:#232733;overflow:hidden}
+/* double house bet: a gold strip in the status box while bets are open and during the fight */
+#dbl{display:none;height:24px;line-height:24px;border-radius:6px;background:var(--gold);color:#1a1300;
+  font-size:14px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+#status.dbl #dbl{display:block}
+#status.dbl #big{height:40px;line-height:40px;font-size:34px}#status.dbl #big.small{font-size:26px}
+#timebar i{display:block;height:100%;width:0;background:var(--fg)}
+
+/* help / paused (right top) */
+#help{display:flex;flex-direction:column;justify-content:center;gap:5px;font-size:16px}
+#help .cmd{display:flex;justify-content:space-between;white-space:nowrap}
+#help code{font:700 16px "Consolas","DejaVu Sans Mono",monospace;color:var(--fg)}
+#help span.d{color:var(--mut)}
+#help.paused{border-color:#7d1f27}
+#pausedmsg{color:#ff8a8a;font-weight:800;font-size:14px;letter-spacing:.06em;height:18px}
+
+/* fighter cards */
+.fighter{display:flex;flex-direction:column;gap:6px}
+.fighter .corner{font-size:12px;font-weight:800;letter-spacing:.16em}
+.red .corner{color:var(--p1)}.blue .corner{color:var(--p2)}
+.fighter .name{font-size:30px;font-weight:900;height:38px;line-height:38px;white-space:nowrap;overflow:hidden}   /* shrinks to fit (fitText), never cut */
+.red .name{color:var(--p1)}.blue .name{color:var(--p2)}
+.chips{display:flex;gap:3px;height:20px;overflow:hidden;flex-wrap:nowrap}   /* one row, every type always visible */
+.chip{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;padding:2px 4px;border-radius:5px;background:#232733;color:var(--mut)}
+.chip.custom{background:rgba(245,196,81,.16);color:var(--gold)}
+.chip.ty2{color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.5)}
+.moves{list-style:none;font-size:14px;color:#c9ced8;height:76px}
+.moves li{height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.maxhp{height:24px;line-height:24px;font-size:14px;font-weight:700;color:var(--mut);white-space:nowrap}   /* this fight's max HP */
+.maxhp b{font-size:22px;font-weight:900;color:var(--fg);margin-right:5px}
+.hp{height:10px;border-radius:5px;background:#232733;overflow:hidden}
+.hp i{display:block;height:100%;width:100%;transition:width .35s ease}
+.red .hp i{background:linear-gradient(90deg,var(--p1-d),var(--p1))}
+.blue .hp i{background:linear-gradient(90deg,var(--p2-d),var(--p2))}
+/* share of the credits viewers bet, once betting closes; its line is always kept free, so nothing moves */
+.betpct{margin-top:auto;height:28px;line-height:28px;font-size:14px;color:var(--mut);white-space:nowrap;visibility:hidden}
+.betpct.on{visibility:visible}
+.betpct b{font-size:24px;font-weight:900;margin-right:6px}
+.red .betpct b{color:var(--p1)}.blue .betpct b{color:var(--p2)}
+.pool{border-top:1px solid var(--line);padding-top:8px}
+.mult{font-size:34px;font-weight:900;height:40px;line-height:40px}
+.red .mult{color:var(--p1)}.blue .mult{color:var(--p2)}
+.poolline{font-size:14px;color:var(--mut);height:18px}
+.share{height:8px;border-radius:4px;background:#232733;overflow:hidden;margin-top:6px}
+.share i{display:block;height:100%;width:0;transition:width .4s ease}
+.red .share i{background:var(--p1)}.blue .share i{background:var(--p2)}
+.fighter.won{border-color:var(--gold)}
+.fighter.lost{opacity:.55}
+
+/* lists */
+.list{list-style:none}
+.list li{display:flex;justify-content:space-between;gap:8px;height:24px;line-height:24px;font-size:15px}
+.list li .u{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.list li .t{white-space:nowrap}
+.list li .t.red{color:var(--p1)}.list li .t.blue{color:var(--p2)}
+#lead li:first-child{color:var(--gold)}
+#wins li .t{color:var(--gold)}
+#wins:empty::after{content:"Nobody won a bet last fight.";color:var(--mut);font-size:14px;line-height:1.4}
+#right .box:last-child{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 124px auto 72px auto 1fr;row-gap:6px}
+#offline{position:absolute;left:12px;bottom:12px;width:216px;text-align:center;padding:4px;background:#3a3f4b;border-radius:6px;font-size:13px}
+.hidden{visibility:hidden}
+/* between-fights cover over the game area */
+#cover{position:absolute;left:var(--side);top:0;width:1440px;height:1080px;background:
+  radial-gradient(ellipse at 50% 40%,#1d2230 0,#0b0d12 70%);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:18px;padding:30px 40px;text-align:center}
+#cover.hidden{display:none}
+#cover .logo{display:block;flex:none;width:auto;height:80px;margin-bottom:-10px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}#cover .logo.lg{height:280px;margin-bottom:0}
+/* Now playing during fights: a slim pill in the game area's bottom-left corner, below the game's own
+   command bars (they end about 56 px above the bottom), so it covers nothing the viewer needs. */
+#np,#ar{position:absolute;left:calc(var(--side) + 12px);bottom:8px;height:30px;max-width:700px;display:flex;align-items:center;
+  gap:10px;padding:0 16px;border-radius:999px;background:rgba(11,13,18,.82);border:2px solid rgba(245,196,81,.5);
+  white-space:nowrap;opacity:0;transition:opacity .5s}
+#np.on,#ar.on{opacity:1}
+/* The fight's arena: same pill, in one row with Now playing (render() puts Now playing right of it). */
+#np .k,#ar .k{flex:none;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+#np .t,#ar .t{min-width:0;overflow:hidden;white-space:nowrap;font-size:17px;font-weight:700;color:var(--fg)}
+#cover .np{display:flex;align-items:center;gap:16px;max-width:1240px;padding:8px 26px;border-radius:999px;
+  background:rgba(255,255,255,.06);border:2px solid rgba(245,196,81,.35)}
+#cover .npl{flex:none;font-size:20px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+#cover .npt{min-width:0;overflow:hidden;font-size:30px;font-weight:700;color:var(--fg);white-space:nowrap}
+#cover .tag{font-size:30px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+#cover .tag.red{color:var(--p1)}#cover .tag.blue{color:var(--p2)}#cover .tag.gold{color:var(--gold)}
+#cover .who{font-size:120px;font-weight:900;line-height:1.05;max-width:1340px;overflow:hidden;white-space:nowrap;flex:none;
+  padding:.06em 0 .2em;margin:-.06em 0 -.2em}   /* room for g, j, p, q, y under overflow:hidden; layout unchanged */
+#cover .who.red{color:var(--p1)}#cover .who.blue{color:var(--p2)}
+#cover .line{font-size:40px;font-weight:700;color:var(--fg)}
+#cover .vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:40px;align-items:stretch;width:1340px;flex:1 1 0;min-height:0}
+#cover .vs .x{align-self:center}
+#cover .vs .who{font-size:72px;width:100%;max-width:100%}
+#cover .side{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;min-width:0;min-height:0}
+#cover .pic{width:auto;height:auto;max-height:600px;max-width:600px;object-fit:contain;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+#cover .pic.gone{visibility:hidden}
+#cover .vs .x{font-size:60px;font-weight:900;color:var(--mut)}
+/* types and the 4 moves under each fighter on the matchup screen (smaller model so everything fits) */
+#cover .vs .pic{flex:1 1 0;min-height:0;width:100%;max-width:100%;max-height:640px;object-fit:contain;object-position:50% 100%}
+#cover .mhp{font-size:30px;font-weight:800;line-height:1;color:#d5dae3;letter-spacing:.06em}
+#cover .mhp b{font-size:52px;font-weight:900;color:#fff;letter-spacing:0;margin-right:8px}
+#cover .types{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;max-width:100%}
+#cover .ty{font-size:20px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;padding:5px 18px;border-radius:999px;
+  color:#fff;background:#68707e;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+#cover .mv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:560px;margin-top:4px}
+#cover .mv span{font-size:24px;font-weight:700;line-height:1.2;padding:7px 12px;border-radius:10px;white-space:nowrap;overflow:hidden;
+  background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.13);color:var(--fg)}
+#cover.withmodel{flex-direction:row;gap:40px;justify-content:center}
+#cover .follow{font-size:26px;font-weight:600;color:var(--mut);margin-top:18px}
+#cover .model{width:auto;height:auto;max-height:820px;max-width:620px;min-height:0;object-fit:contain;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+#cover .txt{display:flex;flex-direction:column;align-items:center;gap:22px;min-width:0;max-width:680px}
+#cover.withmodel .who{font-size:96px;max-width:680px}
+#cover ul{list-style:none;font-size:34px;min-height:132px}
+#cover li{height:44px}#cover li b{color:var(--gold)}
+/* double house bet, under "Next fight" */
+#cover .dbl{flex:none;display:flex;align-items:center;gap:20px;max-width:1340px;padding:6px 28px 6px 8px;border-radius:999px;
+  background:rgba(245,196,81,.12);border:3px solid var(--gold);white-space:nowrap}
+#cover .dbl .badge{flex:none;font-size:26px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#1a1300;
+  background:var(--gold);padding:7px 20px;border-radius:999px}
+#cover .dbl .msg{font-size:28px;font-weight:700;color:var(--fg)}
+/* chat: as many lines as fit the box, newest at the bottom; the oldest drop off whole, never cut */
+#chatbox{display:flex;flex-direction:column}
+#chat{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;font-size:17px;line-height:1.3}
+#chat .m{overflow-wrap:anywhere;word-break:break-word}
+#chat .n{font-weight:800}
+#chat img{height:1.7em;vertical-align:middle;margin:-.2em 1px}
+/* the line under the matchup; an all-in turns it into a pop-up for a few seconds (fixed height: nothing moves) */
+#cover .betline{height:76px;display:flex;align-items:center;justify-content:center;max-width:1340px}
+#cover .allin{display:flex;align-items:center;gap:18px;max-width:1340px;padding:10px 30px 10px 12px;border-radius:999px;
+  background:linear-gradient(90deg,rgba(245,196,81,.20),rgba(245,196,81,.07));border:3px solid var(--gold);
+  box-shadow:0 0 34px rgba(245,196,81,.35);white-space:nowrap;overflow:hidden;font-size:38px;font-weight:700;
+  animation:allin .45s cubic-bezier(.2,1.4,.4,1)}
+#cover .allin .badge{flex:none;font-size:22px;font-weight:900;letter-spacing:.14em;color:#1a1300;background:var(--gold);
+  padding:8px 16px;border-radius:999px}
+#cover .allin .msg{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#cover .allin b{font-weight:900}#cover .allin .amt{color:var(--gold)}
+#cover .allin .red{color:var(--p1)}#cover .allin .blue{color:var(--p2)}
+@keyframes allin{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+/* planned restart: covers everything while this page's server is down (OBS keeps streaming) */
+#restart{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:10;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:28px;text-align:center;
+  background:radial-gradient(ellipse at 50% 40%,#1d2230 0,#0b0d12 70%)}
+#restart.hidden{display:none}
+#restart .logo{display:block;flex:none;width:auto;height:180px;margin-bottom:28px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+#restart .tag{font-size:30px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+#restart .big{font-size:110px;font-weight:900;line-height:1}
+#restart .eta{font-size:44px;font-weight:700;color:var(--mut)}
+#restart .add{margin-top:16px;padding:22px 40px;border-radius:24px;background:rgba(255,255,255,.05);
+  border:2px solid rgba(245,196,81,.35);max-width:1500px}
+#restart .add h4{font-size:24px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+#restart .add li{list-style:none;font-size:36px;font-weight:700;line-height:1.35}
+#restart .dots i{display:inline-block;width:14px;height:14px;margin:0 6px;border-radius:50%;background:var(--gold);
+  animation:dot 1.2s infinite ease-in-out}
+#restart .dots i:nth-child(2){animation-delay:.2s}#restart .dots i:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+/* NEXT FIGHT corner mascot: the Pokemon from the chat-art picture, idling in the game area's bottom-right
+   corner with a "Place your bets!" bubble, only while bets are open. The lines under the matchup get
+   narrower while it shows, so nothing reaches its corner. */
+#cover .mascot{position:absolute;right:18px;bottom:14px;width:280px;height:250px;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-end;pointer-events:none}
+#cover .mascot img{display:block;max-width:250px;max-height:160px;width:auto;height:auto;object-fit:contain;
+  filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}
+#cover .bubble{position:relative;margin-bottom:20px;padding:9px 18px;border-radius:20px;background:#fff;color:#11131a;
+  font-size:24px;font-weight:900;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45);
+  animation:bubble .5s cubic-bezier(.2,1.5,.4,1) both, bob 2.4s ease-in-out .5s infinite}
+#cover .bubble::after{content:"";position:absolute;left:50%;bottom:-15px;margin-left:-14px;border:14px solid transparent;
+  border-bottom:0;border-top:16px solid #fff}
+@keyframes bubble{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#cover.mascoted .betline{width:720px;max-width:720px}#cover.mascoted .np{max-width:720px}
+#cover.mascoted .betline .bt{white-space:nowrap}
+#cover.mascoted .allin{max-width:720px}
+/* Recent moves: the last 3 moves of the fight and what each did, newest on top. A box of its own in the left
+   column, never over the game picture: the game puts menus, HP boxes and messages all over it. Each move is two
+   lines: who and the move, then the result. Fixed height, so chat below never moves. */
+#left{grid-template-rows:150px 396px 206px 1fr}
+#mfbox{padding:9px 9px 0}
+#mfbox h3{padding-left:3px}
+#mf{display:flex;flex-direction:column;gap:5px}
+#mf .mr{height:52px;padding:4px 0 0 8px;border-left:4px solid var(--mut);border-radius:4px;background:rgba(255,255,255,.035);
+  white-space:nowrap;overflow:hidden;font-size:14px;font-weight:700}
+#mf .mr.red{border-left-color:var(--p1)}#mf .mr.blue{border-left-color:var(--p2)}
+#mf .mr.new{animation:mfin .3s ease-out}
+@keyframes mfin{0%{transform:translateY(-10px);opacity:0}100%{transform:none;opacity:1}}
+#mf:empty::after{content:"Each fight's last 3 moves show here.";padding:2px 3px;color:var(--mut);font-size:14px;line-height:1.4}
+#mf .l1,#mf .ps{display:flex;align-items:center;overflow:hidden}
+#mf .l1{gap:6px;height:23px}#mf .ps{gap:7px;height:21px}
+#mf .l1>*,#mf .ps>*{flex:none}
+#mf .w{font-size:.86em;font-weight:900}
+#mf .red .w{color:var(--p1)}#mf .blue .w{color:var(--p2)}
+#mf .mvn{padding:1px 6px;border-radius:5px;background:#68707e;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#mf .dmg{color:#ff8f8f;font-weight:900}#mf .heal{color:#7ee0a1;font-weight:900}#mf .self{color:#ffb27a}
+#mf .miss,#mf .fail{color:#c3c8d2}#mf .status{color:var(--gold)}#mf .stat{color:#a9c8ff}
+#mf .tag,#mf .note{color:#e4e7ee}
+#mf .ko{background:#c62f3b;color:#fff;font-weight:900;padding:0 6px;border-radius:4px}
+/* No viewer bets on this fight: a slowly spinning 3D sign along the very bottom of the game area, right of the
+   Now playing pill. It stays below the game's message box (which ends about 100 px up) and sits 26 px off the edge so descenders never touch it; it can graze the bottom of the game's command bars while they show.
+   It turns on the vertical axis like an old N64 loading logo. Front and back each carry readable text with their own extrusion, so it never shows mirrored.
+   Sized so the whole sign stays inside its box at every angle, perspective growth included. */
+#skip{position:absolute;right:calc(var(--side) + 12px);bottom:26px;width:660px;height:44px;pointer-events:none;
+  opacity:0;transition:opacity .4s;perspective:2400px;perspective-origin:50% 50%}
+#skip.on{opacity:1}
+#skip .rot{position:absolute;left:10px;top:2px;width:640px;height:40px;transform-style:preserve-3d;
+  animation:skipspin 12s linear infinite}
+#skip .ly{position:absolute;left:0;top:0;width:640px;height:40px;display:flex;align-items:baseline;gap:12px;
+  justify-content:center;white-space:nowrap;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#skip .a{font:900 34px/40px "Segoe UI Black","Arial Black","Inter","Segoe UI",system-ui,sans-serif;letter-spacing:.04em}
+#skip .b{font:700 26px/40px "Segoe UI","Inter",system-ui,sans-serif;letter-spacing:.01em}
+#skip .face .a{color:#ffd35c;text-shadow:2px 0 0 #000,-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 2px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000,0 3px 6px rgba(0,0,0,.8)}
+#skip .face .b{color:#fff;text-shadow:2px 0 0 #000,-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 2px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000,0 3px 6px rgba(0,0,0,.8)}
+@keyframes skipspin{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+body.still *{animation:none!important;transition:none!important}
+/* Night stadium behind the between-fights screens (saltystadium/web/bg). setScene() picks the picture:
+   next = both corners' colours, blue / green = that corner won, neutral = tie, no contest, next fight soon.
+   If a picture is missing, the plain dark background shows instead. */
+#cover[data-scene]{background:#0b0d12 center/100% 100% no-repeat}
+#cover[data-scene=next]{background-image:url(/bg/next.jpg)}
+#cover[data-scene=blue]{background-image:url(/bg/blue_wins.jpg)}
+#cover[data-scene=green]{background-image:url(/bg/green_wins.jpg)}
+#cover[data-scene=neutral]{background-image:url(/bg/neutral.jpg)}
+#cover .follow{color:#c3c9d4}#cover .vs .x{color:#d5dae3}
+#cover .np{background:rgba(11,13,18,.6)}
+#cover .mv span{background-image:linear-gradient(rgba(11,13,18,.5),rgba(11,13,18,.5))!important}
+</style>
+</head>
+<body>
+<div id="game">GAME</div>
+<div id="cover" class="hidden"></div>
+<div id="ar"><span class="k">Arena</span><span class="t" id="art"></span></div>
+<div id="skip"><div class="rot" id="skiprot"></div></div>
+<div id="np"><span class="k">&#9834; Now playing</span><span class="t" id="npt"></span></div>
+
+<div class="col" id="left">
+  <div class="box" id="status">
+    <div id="phase">Waiting</div>
+    <div id="big"></div>
+    <div id="sub"></div>
+    <div id="dbl">Triple house bet</div>
+    <div id="timebar"><i id="timefill"></i></div>
+  </div>
+  <div class="box fighter red" id="redcard">
+    <div class="corner">BLUE · !b</div>
+    <div class="name" id="rname">–</div>
+    <div class="chips" id="rchips"></div>
+    <ul class="moves" id="rmoves"></ul>
+    <div class="maxhp" id="rmax"></div>
+    <div class="hp"><i id="rhp"></i></div>
+    <div class="betpct" id="rpct"><b></b>of viewer bets</div>
+    <div class="pool">
+      <div class="mult" id="rmult">–</div>
+      <div class="poolline" id="rpool">0 credits · 0 bettors</div>
+      <div class="share"><i id="rshare"></i></div>
+    </div>
+  </div>
+  <div class="box" id="mfbox"><h3>Recent moves</h3><div id="mf"></div></div>
+  <div class="box" id="chatbox"><h3>Chat</h3><div id="chat"></div></div>
+</div>
+
+<div class="col" id="right">
+  <div class="box" id="help">
+    <div class="cmd"><code>!b 100</code><span class="d">bet on blue</span></div>
+    <div class="cmd"><code>!g 100</code><span class="d">bet on green</span></div>
+    <div class="cmd"><code>!tie 100</code><span class="d" id="tied">bet on a tie</span></div>
+    <div class="cmd"><code>!bal</code><span class="d">your credits</span></div>
+    <div id="pausedmsg"></div>
+  </div>
+  <div class="box fighter blue" id="bluecard">
+    <div class="corner">GREEN · !g</div>
+    <div class="name" id="bname">–</div>
+    <div class="chips" id="bchips"></div>
+    <ul class="moves" id="bmoves"></ul>
+    <div class="maxhp" id="bmax"></div>
+    <div class="hp"><i id="bhp"></i></div>
+    <div class="betpct" id="bpct"><b></b>of viewer bets</div>
+    <div class="pool">
+      <div class="mult" id="bmult">–</div>
+      <div class="poolline" id="bpool">0 credits · 0 bettors</div>
+      <div class="share"><i id="bshare"></i></div>
+    </div>
+  </div>
+  <div class="box">
+    <h3>Bets</h3><ul class="list" id="tick"></ul>
+    <h3>Last fight's winners</h3><ul class="list" id="wins"></ul>
+    <h3>Top credits</h3><ul class="list" id="lead"></ul>
+  </div>
+</div>
+<div id="offline" class="hidden">Reconnecting…</div>
+<div id="restart" class="hidden"></div>
+
+<!-- Channel logo (original artwork, text outlined): cloned onto the between-fights cover. -->
+<template id="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="232 72 768 368" role="img" aria-label="Salty Stadium"><path d="M255 236.6 256.7 227.3Q257 225.8 258.2 224.8Q259.4 223.7 260.9 223.7H302.9Q304.4 223.7 305.3 224.8Q306.2 225.8 305.9 227.3L304.6 234.2Q303.3 241.4 306 245.6Q308.7 249.8 314.1 249.8Q319.5 249.8 323.7 245.8Q327.9 241.7 329 235.4Q330.3 228.5 325.9 222.9Q321.5 217.4 307.4 205.7Q294.3 194.9 286.3 186.4Q278.2 177.8 273.6 165.1Q269 152.3 272 135.5Q275.1 118.4 285.1 105.2Q295.1 92 310.4 84.8Q325.6 77.6 343.6 77.6Q361.9 77.6 374.6 85Q387.2 92.3 392.4 105.7Q397.7 119 394.5 136.4L393.3 143.6Q393 145.1 391.7 146.2Q390.5 147.2 389 147.2H347.3Q345.8 147.2 344.9 146.2Q344.1 145.1 344.4 143.6L345.9 135.2Q347.1 128.6 344.2 124.4Q341.4 120.2 336 120.2Q330.6 120.2 326.5 124.4Q322.5 128.6 321.2 135.5Q319.9 143 323.9 149Q327.9 155 341.4 166.4Q357.8 180.5 365.8 189.2Q373.9 197.9 377.4 208.6Q380.8 219.2 378.3 233.6Q373.4 260.6 353.6 276.5Q333.8 292.4 306.2 292.4Q287.9 292.4 275.3 285.4Q262.8 278.3 257.5 265.6Q252.1 252.8 255 236.6ZM474.9 286.7 475.7 260.6Q476 259.1 474.2 259.1H441.8Q440 259.1 439.7 260.6L431.4 286.7Q430.5 290 426.9 290H384.3Q380.4 290 382 286.1L462 83.3Q463.2 80 466.5 80H515.4Q518.7 80 518.7 83.3L525.4 286.1L525.5 287.3Q525 290 521.7 290H478.2Q474.6 290 474.9 286.7ZM454.7 220.7H474.8Q476 220.7 476.2 219.2L477.8 150.8Q477.7 149.6 477.1 149.6Q476.5 149.6 476 150.8L453.7 219.2Q453.5 220.7 454.7 220.7ZM543.3 286.4 579.9 83.6Q580.1 82.1 581.4 81Q582.6 80 584.1 80H626.7Q628.2 80 629.1 81Q629.9 82.1 629.7 83.6L600.4 245.9Q600.2 247.4 601.7 247.4H662.9Q664.4 247.4 665.2 248.4Q666.1 249.5 665.8 251L659.4 286.4Q659.2 287.9 657.9 288.9Q656.7 290 655.2 290H546.3Q544.8 290 543.9 288.9Q543.1 287.9 543.3 286.4ZM842.7 83.6 836.3 119Q836 120.5 834.8 121.5Q833.5 122.6 832 122.6H794.8Q793.3 122.6 793.1 124.1L763.8 286.4Q763.6 287.9 762.3 288.9Q761.1 290 759.6 290H717Q715.5 290 714.6 288.9Q713.8 287.9 714 286.4L743.3 124.1Q743.5 122.6 742 122.6H706.3Q704.8 122.6 704 121.5Q703.1 120.5 703.4 119L709.8 83.6Q710 82.1 711.3 81Q712.5 80 714 80H839.7Q841.2 80 842.1 81Q842.9 82.1 842.7 83.6ZM864.2 285.8 877.4 212 877.5 210.2 858.1 84.2Q858 83.6 858.1 82.7Q858.6 80 861.6 80H906.6Q909.6 80 909.9 83.3L913 149.3Q913.1 150.5 913.7 150.5Q914.3 150.5 914.8 149.3L941.7 83.3Q943.2 80 946.2 80H991.2Q993 80 993.6 81Q994.1 82.1 993.1 84.2L927.9 210.2L927.2 212L914 285.8Q913.7 287.3 912.4 288.4Q911.2 289.4 909.7 289.4H867.1Q865.6 289.4 864.7 288.4Q863.9 287.3 864.2 285.8Z" fill="#f4f5f7"/><rect x="237.6" y="304" width="356.4" height="10" fill="#3d8bff"/><rect x="606" y="304" width="356.4" height="10" fill="#35d06b"/><path d="M242 411.1V407.7Q242 407.1 242.5 406.6Q242.9 406.2 243.6 406.2H255.4Q256.1 406.2 256.5 406.6Q257 407.1 257 407.7V410.3Q257 415.4 259.5 418.5Q262 421.7 266.1 421.7Q270.1 421.7 272.7 418.7Q275.3 415.8 275.3 411Q275.3 407.6 273.9 405.1Q272.4 402.7 269.8 400.5Q267.2 398.3 261.5 394.1Q255 389.4 251.1 385.8Q247.1 382.1 244.4 377Q241.8 371.9 241.8 365.1Q241.8 354.3 248.3 347.9Q254.8 341.6 265.4 341.6Q276.2 341.6 282.9 348.3Q289.5 355 289.5 366V369.1Q289.5 369.8 289 370.2Q288.6 370.7 287.9 370.7H276.2Q275.6 370.7 275.1 370.2Q274.7 369.8 274.7 369.1V365.7Q274.7 360.7 272.1 357.6Q269.6 354.6 265.4 354.6Q261.5 354.6 259.1 357.4Q256.6 360.2 256.6 365.1Q256.6 369.8 259.3 373Q261.9 376.3 269.7 382Q277.6 387.9 281.7 391.6Q285.7 395.3 287.9 399.7Q290.1 404.1 290.1 410.2Q290.1 421.3 283.5 428Q276.9 434.7 266.1 434.7Q255.3 434.7 248.7 428.2Q242 421.7 242 411.1ZM403.9 344.2V354Q403.9 354.7 403.5 355.1Q403 355.6 402.4 355.6H385.8Q385.2 355.6 385.2 356.3V432.1Q385.2 432.7 384.7 433.2Q384.3 433.6 383.6 433.6H371.7Q371 433.6 370.6 433.2Q370.1 432.7 370.1 432.1V356.3Q370.1 355.6 369.5 355.6H353.8Q353.2 355.6 352.7 355.1Q352.3 354.7 352.3 354V344.2Q352.3 343.5 352.7 343.1Q353.2 342.6 353.8 342.6H402.4Q403 342.6 403.5 343.1Q403.9 343.5 403.9 344.2ZM504.3 432.2 501.8 418.5Q501.8 417.9 501 417.9H482.1Q481.3 417.9 481.3 418.5L478.8 432.2Q478.7 433.6 477.1 433.6H465.3Q463.5 433.6 463.9 431.9L483.1 344Q483.4 342.6 484.8 342.6H498.6Q500 342.6 500.3 344L519.5 431.9V432.5Q519.5 433.6 518.1 433.6H506Q504.4 433.6 504.3 432.2ZM484.3 406.1H498.7Q499.5 406.1 499.4 405.4L491.8 364.3Q491.7 363.9 491.4 363.9Q491.2 363.9 491 364.3L483.6 405.4Q483.5 406.1 484.3 406.1ZM583 432.1V344.2Q583 343.5 583.4 343.1Q583.9 342.6 584.5 342.6H606.8Q617.9 342.6 624.6 349.4Q631.3 356.1 631.3 367.4V408.8Q631.3 420.1 624.6 426.9Q617.9 433.6 606.8 433.6H584.5Q583.9 433.6 583.4 433.2Q583 432.7 583 432.1ZM598.7 420.6 606.5 420.5Q610.8 420.5 613.5 417Q616.1 413.6 616.3 407.9V368.3Q616.3 362.5 613.6 359Q610.9 355.6 606.4 355.6H598.7Q598 355.6 598 356.3V420Q598 420.6 598.7 420.6ZM699 432.1V344.2Q699 343.5 699.4 343.1Q699.9 342.6 700.5 342.6H712.5Q713.1 342.6 713.6 343.1Q714 343.5 714 344.2V432.1Q714 432.7 713.6 433.2Q713.1 433.6 712.5 433.6H700.5Q699.9 433.6 699.4 433.2Q699 432.7 699 432.1ZM782.2 408.4V344.2Q782.2 343.5 782.6 343.1Q783.1 342.6 783.7 342.6H795.7Q796.3 342.6 796.8 343.1Q797.3 343.5 797.3 344.2V410Q797.3 415.2 799.9 418.4Q802.5 421.7 806.8 421.7Q811 421.7 813.6 418.4Q816.2 415.2 816.2 410V344.2Q816.2 343.5 816.7 343.1Q817.2 342.6 817.8 342.6H829.8Q830.4 342.6 830.9 343.1Q831.3 343.5 831.3 344.2V408.4Q831.3 420.2 824.6 427.4Q817.8 434.7 806.8 434.7Q795.6 434.7 788.9 427.4Q782.2 420.2 782.2 408.4ZM942.2 342.6H954.2Q954.9 342.6 955.3 343.1Q955.8 343.5 955.8 344.2V432.1Q955.8 432.7 955.3 433.2Q954.9 433.6 954.2 433.6H942.2Q941.6 433.6 941.1 433.2Q940.7 432.7 940.7 432.1V370.7Q940.7 370.2 940.4 370.2Q940.2 370.2 939.9 370.6L928.6 391.1Q927.9 392.1 927.4 392.1Q926.9 392.1 926.3 391.1L914.9 370.6Q914.7 370.2 914.4 370.2Q914.2 370.2 914.2 370.7V432.1Q914.2 432.7 913.7 433.2Q913.2 433.6 912.6 433.6H900.6Q900 433.6 899.5 433.2Q899.1 432.7 899.1 432.1V344.2Q899.1 343.5 899.5 343.1Q900 342.6 900.6 342.6H912.6Q913.9 342.6 914.5 343.6L927.2 365.9Q927.6 366.4 927.9 365.9L940.3 343.6Q940.9 342.6 942.2 342.6Z" fill="#f4f5f7"/></svg></template>
+<script>
+"use strict";
+if (location.search.includes("preview")) document.body.classList.add("preview");
+const $ = id => document.getElementById(id);
+const SIDE_NAME = {red: "blue", blue: "green", tie: "tie"};   // what viewers call each corner (left key "red", right key "blue")
+const turnsText = n => "in " + n + (n == 1 ? " turn" : " turns");
+const fmt = n => (n == null ? "–" : Number(n).toLocaleString("en-US"));
+let S = null, offset = 0, windowLen = 40;
+
+function logo(cls){ const n = $("logo").content.firstElementChild.cloneNode(true); n.setAttribute("class","logo" + (cls ? " " + cls : "")); return n; }
+function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+function fill(node, items){ node.replaceChildren(...items); }
+function row(left, right, cls){ const li=el("li"); li.append(el("span","u",left), el("span","t "+(cls||""),right)); return li; }
+
+function fighter(p, f, pool, odd, hp, now){
+  const nm = $(p+"name"), name = f ? f.name : "–";
+  if (nm.textContent !== name){ nm.textContent = name; fitText(nm, 18, 17); }
+  const chips = [];
+  if (f){ if (f.kind === "custom") chips.push(el("span","chip custom","Custom"));
+          for (const t of (f.types||[])){   // the fighter's types in their type colours, like the Next Fight chips
+            const c = el("span","chip ty2",t), col = TYPE_COLOURS[String(t).toLowerCase()];
+            if (col) c.style.background = col;
+            chips.push(c);
+          } }
+  fill($(p+"chips"), chips);
+  fill($(p+"moves"), (f ? f.moves||[] : []).slice(0,4).map(m => el("li",null,m)));
+  fill($(p+"max"), f && f.hp ? [el("b", null, now == null ? f.hp : now + " / " + f.hp), "HP"] : []);   // max HP; in a fight, HP now / max
+  $(p+"hp").style.width = Math.max(0, Math.min(100, hp)) + "%";
+  $(p+"mult").textContent = odd && odd.multiplier ? "×" + odd.multiplier.toFixed(2) : "–";
+  $(p+"pool").textContent = fmt((pool||{}).credits||0) + " credits · " + ((pool||{}).bettors||0) + " bettors";
+  $(p+"share").style.width = (odd ? 100*odd.share : 0) + "%";
+}
+
+let BUILD = null, NOTICE = null;
+// The spinning "Type 1" sign: a front and a back stack of layers (backface hidden), each with its own
+// extrusion, so the text reads the right way round from both sides.
+(function buildSkip(){
+  const rot = $("skiprot"), DEPTH = 8;
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16);
+    return "rgb(" + [n >> 16, (n >> 8) & 255, n & 255].map(c => Math.round(c * k)).join(",") + ")"; };
+  for (const back of [false, true]){
+    for (let i = DEPTH; i >= 0; i--){            // deepest layer first, the face last
+      const ly = el("div", "ly" + (i === 0 ? " face" : ""));
+      ly.append(el("div", "a", "TYPE 1"), el("div", "b", "to start betting on a new round"));
+      if (i > 0){ const k = 0.45 - 0.25 * i / DEPTH;
+        ly.children[0].style.color = shade("#f5c451", k); ly.children[1].style.color = shade("#c9ced8", k); }
+      const z = back ? -DEPTH + i : -i;          // the back stack sits behind, facing the other way
+      ly.style.transform = "translateZ(" + z + "px)" + (back ? " rotateY(180deg)" : "");
+      rot.append(ly);
+    }
+  }
+})();
+function fitSkip(){   // fonts differ per PC: shrink a line that would be wider than the sign (it must never stick out)
+  const face = document.querySelector("#skip .face"), w = face.children[0].offsetWidth + 12 + face.children[1].offsetWidth;
+  if (w > 636){ const k = 636 / w;   // both parts shrink together, so the line keeps its look
+    for (const cls of ["a", "b"]){ const f = parseFloat(getComputedStyle(face.querySelector("." + cls)).fontSize) * k;
+      document.querySelectorAll("#skip ." + cls).forEach(e => e.style.fontSize = f.toFixed(1) + "px"); } }
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSkip); else fitSkip();
+
+function render(s){
+  if (BUILD && s.build && s.build !== BUILD){ location.reload(); return; }   // back after a restart: load the new page
+  BUILD = s.build || BUILD; NOTICE = s.notice || null;
+  if (s.paused) showRestart(NOTICE || {}, true);       // rounds paused for changes: never an empty screen
+  else if (PAUSED) $("restart").classList.add("hidden");
+  PAUSED = !!s.paused;
+  S = s; offset = s.now - Date.now()/1000;
+  const p = s.pools || {}, o = s.odds || {}, hp = s.hp || {red:100, blue:100};
+  fighter("r", s.red, p.red, o.red, hp.red, (s.hp_now || {}).red);
+  fighter("b", s.blue, p.blue, o.blue, hp.blue, (s.hp_now || {}).blue);
+
+  const sh = s.shares || {};   // each side's share of the viewers' bets: empty while bets are open or if nobody bet
+  for (const [p2, k] of [["r", "red"], ["b", "blue"]]){
+    $(p2 + "pct").classList.toggle("on", !!sh[k]);
+    if (sh[k]) $(p2 + "pct").firstChild.textContent = sh[k];
+  }
+  const R = s.result, done = (s.phase === "result" || s.phase === "aborted") && R;
+  $("redcard").classList.toggle("won", !!(done && R.winner === "red"));
+  $("bluecard").classList.toggle("won", !!(done && R.winner === "blue"));
+  $("redcard").classList.toggle("lost", !!(done && R.winner === "blue"));
+  $("bluecard").classList.toggle("lost", !!(done && R.winner === "red"));
+
+  const ph = $("phase"); ph.className = s.phase;
+  ph.textContent = {open:"Bets open",locked:"Bets locked",fighting:"Fight",result:"Result",aborted:"No contest",idle:"Next fight"}[s.phase] || "Waiting";
+  const big = $("big"), sub = $("sub");
+  $("status").classList.toggle("dbl", !!s.double && ["open", "locked", "fighting"].includes(s.phase));
+  if (s.double) $("dbl").textContent = ((s.house_bonus && s.house_bonus.word) || "Double") + " house bet";
+  big.className = "";
+  if (done && R.winner){ big.textContent = (R.name || SIDE_NAME[R.winner] || R.winner) + " wins"; big.className = R.winner + (big.textContent.length > 9 ? " small" : "");
+                         sub.textContent = turnsText(R.turns); }
+  else if (done && R.outcome && R.outcome !== "refund" && R.outcome !== "empty" && s.phase === "result"){
+    big.textContent = "Tie"; big.className = "small"; sub.textContent = "tie bets paid"; }
+  else if (done){ big.textContent = "Refunded"; big.className = "small"; sub.textContent = R.reason || "draw"; }
+  else if (s.phase === "fighting" || s.phase === "locked"){ big.textContent = "VS"; sub.textContent = (s.turn ? "Turn " + s.turn : "starting") + (sh.tie ? " \u00B7 tie bets " + sh.tie : ""); }
+  else if (s.phase !== "open"){ big.textContent = ""; sub.textContent = ""; }
+  if (big.textContent !== big.dataset.t){ big.dataset.t = big.textContent; fitText(big, 16, 17); }
+  if (s.phase === "open" && s.deadline) windowLen = Math.max(1, s.deadline - s.now);
+
+  const paused = s.betting === false;
+  $("help").classList.toggle("paused", paused);
+  $("pausedmsg").textContent = paused ? "BETTING PAUSED" : "";
+
+  const np = s.phase === "fighting" && s.fight_song ? s.fight_song : "";   // the battle theme of this fight
+  if (np) $("npt").textContent = np;
+  $("np").classList.toggle("on", !!np);
+  const ar = s.phase === "fighting" && s.arena ? s.arena : "";   // the arena this fight is in
+  if (ar) $("art").textContent = ar;
+  $("ar").classList.toggle("on", !!ar);
+  const arw = ar ? $("ar").offsetWidth + 10 : 0;   // one row: Now playing sits right of the Arena pill
+  $("np").style.left = arw ? "calc(var(--side) + " + (12 + arw) + "px)" : "";
+  $("np").style.maxWidth = (748 - arw) + "px";   // ends by x 1000, left of the TYPE 1 sign
+  if (np && $("npt").dataset.t !== np + arw){ $("npt").dataset.t = np + arw; fitText($("npt"), 11); }
+  moveFeed(s.moves || []);   // stays up on the result screen; the next bet window clears it
+  // Nobody bet on this fight (house stakes don't count as bettors), so anyone can type 1 to skip it.
+  const bettors = Object.values(p).reduce((n, v) => n + ((v && v.bettors) || 0), 0);
+  const skip = s.phase === "fighting" && !s.paused && Object.keys(p).length > 0 && bettors === 0;
+  if (skip && !$("skip").classList.contains("on")) fitSkip();
+  $("skip").classList.toggle("on", skip);
+
+  chat(s.chat || []);
+  fill($("tick"), (s.ticker||[]).slice(0, 5).map(t => {
+    const side = / on blue$/.test(t.text) ? "red" : / on green$/.test(t.text) ? "blue" : / on tie$/.test(t.text) ? "tie" : "";
+    return row(t.user, t.text.replace(/ on (blue|green|tie)$/, "").trim() + (side === "tie" ? " tie" : side ? " " + SIDE_NAME[side][0].toUpperCase() : ""), side); }));
+  fill($("wins"), (s.winners||[]).slice(0, 3).map(w => row(w.user, "+" + fmt(w.gain))));
+  fill($("lead"), (s.top||[]).slice(0, 5).map((t, i) => row((i+1) + ". " + t.user, fmt(t.credits))));
+  cover();
+}
+
+// Recent moves feed: newest on top. Only lines that changed are rebuilt; a new line slides in.
+const PART_RANK = ["ko", "dmg", "heal", "miss", "fail", "status", "self", "stat", "tag", "note"];
+function moveFeed(list){
+  const box = $("mf"), had = {};
+  const all = JSON.stringify(list);
+  if (box.dataset.all === all) return;
+  box.dataset.all = all;
+  for (const n of box.children) had[n.dataset.id] = n;
+  fill(box, list.slice(-3).reverse().map(m => {
+    const key = JSON.stringify(m), old = had[m.id];
+    if (old && old.dataset.k === key){ old.classList.remove("new"); return old; }
+    const r = el("div", "mr " + m.side + (old ? "" : " new")), l1 = el("div", "l1"), ps = el("div", "ps");
+    r.dataset.id = m.id; r.dataset.k = key;
+    l1.append(el("span", "w", m.who));
+    if (m.move){
+      const mv = el("span", "mvn"), col = TYPE_COLOURS[moveType(m.move)];
+      if (m.via) mv.append(el("span", "via", m.via + " \u203A "));
+      mv.append(m.move);
+      if (col) mv.style.background = col;
+      l1.append(mv);
+    }
+    for (const p of m.parts) ps.append(el("span", p.k, p.t));
+    r.append(l1, ps);
+    return r;
+  }));
+  for (const r of box.children) if (!r.dataset.fit){ r.dataset.fit = 1; fitMove(r); }
+}
+function fitMove(r){   // too long for a line: smaller first, then without the calling move / the least important results
+  const over = e => e.scrollWidth > e.clientWidth, [l1, ps] = r.children, via = l1.querySelector(".via");
+  const shrink = (e, min) => { let px = 14; while (over(e) && px > min) e.style.fontSize = --px + "px"; };
+  shrink(l1, 12);
+  if (over(l1) && via){ via.remove(); l1.style.fontSize = ""; }
+  shrink(l1, 9);
+  shrink(ps, 13);
+  while (over(ps) && ps.children.length > 1)
+    [...ps.children].reduce((a, b) => PART_RANK.indexOf(b.className) >= PART_RANK.indexOf(a.className) ? b : a).remove();
+  shrink(ps, 10);
+}
+
+// Chat box. 7TV emote words become pictures (map from /emotes); everything else is text.
+let EMOTES = {}, chatKey = "";
+const NAMECOL = ["#ff7a85","#6ea8ff","#7ee0a1","#f5c451","#c792ff","#5fd4e0","#ff9e5e","#ff8ad8"];
+function nameColor(n){ let h = 0; for (const ch of n) h = (h*31 + ch.charCodeAt(0)) >>> 0; return NAMECOL[h % NAMECOL.length]; }
+// The picture for a chat word: a Twitch emote (ids come with the message), else a 7TV one, else null.
+function emoteUrl(m, w){
+  const has = Object.prototype.hasOwnProperty;
+  if (m.emotes && has.call(m.emotes, w)) return "https://static-cdn.jtvnw.net/emoticons/v2/" + encodeURIComponent(m.emotes[w]) + "/default/dark/2.0";
+  return has.call(EMOTES, w) ? EMOTES[w] : null;
+}
+function chatLine(m){
+  const d = el("div","m"), n = el("span","n", m.user + ": ");
+  n.style.color = nameColor(m.user); d.append(n);
+  m.text.split(" ").forEach((w, i) => {
+    if (i) d.append(" ");
+    const url = emoteUrl(m, w);
+    if (url){ const img = el("img"); img.alt = w; img.title = w; img.onerror = () => img.replaceWith(w); img.src = url; d.append(img); }
+    else d.append(w);
+  });
+  return d;
+}
+function chat(list, force){
+  const key = JSON.stringify(list);
+  if (key === chatKey && !force) return;
+  chatKey = key;
+  fill($("chat"), list.map(chatLine)); fitChat();
+}
+function fitChat(){
+  const box = $("chat");
+  // lines that stick out at the top are not in scrollHeight (the box fills from the bottom), so compare positions
+  while (box.children.length > 1 && box.firstChild.getBoundingClientRect().top < box.getBoundingClientRect().top - 1) box.firstChild.remove();
+}
+function loadEmotes(){ fetch("/emotes").then(r => r.json()).then(m => { EMOTES = m || {}; if (S) chat(S.chat || [], true); }).catch(() => {}); }
+loadEmotes(); setInterval(loadEmotes, 300000);
+// Emote pictures load after the text is laid out; re-fit when one arrives.
+document.addEventListener("load", e => { if (e.target.tagName === "IMG" && e.target.closest("#chat")) fitChat(); }, true);
+
+// Between fights the game sits on its team screen; cover it. Victory screen for its first seconds,
+// then the next matchup. Built with textContent only (names come from data).
+let coverKey = "";
+let modelAsk = 0;
+function modelImg(key, cls){   // a fighter's in-game model cut out on a transparent background (data/models)
+  const img = el("img", cls); img.alt = "";
+  img.src = "/model/" + encodeURIComponent(key || "none") + ".png?n=" + (++modelAsk);   // new ask: new random idle
+  img.addEventListener("error", () => img.classList.add("gone"));
+  return img;
+}
+const TYPE_COLOURS = {normal:"#9a9a78",fire:"#e8702c",water:"#5a82e8",electric:"#d9b21c",grass:"#5ea83a",ice:"#6cc4c4",
+  fighting:"#b4302a",poison:"#963c96",ground:"#c9a24a",flying:"#8f7fe0",psychic:"#ec4f7c",bug:"#94a41c",rock:"#a8902e",
+  ghost:"#6a5490",dragon:"#6a38f0",dark:"#6a5444",steel:"#9a9ab8"};
+// Gen 2 type of every move (PokeAPI data; Fairy moves were Normal in Gen 2, Curse shown as Ghost), keyed by
+// the name in capitals without spaces or punctuation.
+const MOVE_TYPES = {"POUND":"normal","KARATECHOP":"fighting","DOUBLESLAP":"normal","COMETPUNCH":"normal","MEGAPUNCH":"normal","PAYDAY":"normal","FIREPUNCH":"fire","ICEPUNCH":"ice","THUNDERPUNCH":"electric","SCRATCH":"normal","VICEGRIP":"normal","GUILLOTINE":"normal","RAZORWIND":"normal","SWORDSDANCE":"normal","CUT":"normal","GUST":"flying","WINGATTACK":"flying","WHIRLWIND":"normal","FLY":"flying","BIND":"normal","SLAM":"normal","VINEWHIP":"grass","STOMP":"normal","DOUBLEKICK":"fighting","MEGAKICK":"normal","JUMPKICK":"fighting","ROLLINGKICK":"fighting","SANDATTACK":"ground","HEADBUTT":"normal","HORNATTACK":"normal","FURYATTACK":"normal","HORNDRILL":"normal","TACKLE":"normal","BODYSLAM":"normal","WRAP":"normal","TAKEDOWN":"normal","THRASH":"normal","DOUBLEEDGE":"normal","TAILWHIP":"normal","POISONSTING":"poison","TWINEEDLE":"bug","PINMISSILE":"bug","LEER":"normal","BITE":"dark","GROWL":"normal","ROAR":"normal","SING":"normal","SUPERSONIC":"normal","SONICBOOM":"normal","DISABLE":"normal","ACID":"poison","EMBER":"fire","FLAMETHROWER":"fire","MIST":"ice","WATERGUN":"water","HYDROPUMP":"water","SURF":"water","ICEBEAM":"ice","BLIZZARD":"ice","PSYBEAM":"psychic","BUBBLEBEAM":"water","AURORABEAM":"ice","HYPERBEAM":"normal","PECK":"flying","DRILLPECK":"flying","SUBMISSION":"fighting","LOWKICK":"fighting","COUNTER":"fighting","SEISMICTOSS":"fighting","STRENGTH":"normal","ABSORB":"grass","MEGADRAIN":"grass","LEECHSEED":"grass","GROWTH":"normal","RAZORLEAF":"grass","SOLARBEAM":"grass","POISONPOWDER":"poison","STUNSPORE":"grass","SLEEPPOWDER":"grass","PETALDANCE":"grass","STRINGSHOT":"bug","DRAGONRAGE":"dragon","FIRESPIN":"fire","THUNDERSHOCK":"electric","THUNDERBOLT":"electric","THUNDERWAVE":"electric","THUNDER":"electric","ROCKTHROW":"rock","EARTHQUAKE":"ground","FISSURE":"ground","DIG":"ground","TOXIC":"poison","CONFUSION":"psychic","PSYCHIC":"psychic","HYPNOSIS":"psychic","MEDITATE":"psychic","AGILITY":"psychic","QUICKATTACK":"normal","RAGE":"normal","TELEPORT":"psychic","NIGHTSHADE":"ghost","MIMIC":"normal","SCREECH":"normal","DOUBLETEAM":"normal","RECOVER":"normal","HARDEN":"normal","MINIMIZE":"normal","SMOKESCREEN":"normal","CONFUSERAY":"ghost","WITHDRAW":"water","DEFENSECURL":"normal","BARRIER":"psychic","LIGHTSCREEN":"psychic","HAZE":"ice","REFLECT":"psychic","FOCUSENERGY":"normal","BIDE":"normal","METRONOME":"normal","MIRRORMOVE":"flying","SELFDESTRUCT":"normal","EGGBOMB":"normal","LICK":"ghost","SMOG":"poison","SLUDGE":"poison","BONECLUB":"ground","FIREBLAST":"fire","WATERFALL":"water","CLAMP":"water","SWIFT":"normal","SKULLBASH":"normal","SPIKECANNON":"normal","CONSTRICT":"normal","AMNESIA":"psychic","KINESIS":"psychic","SOFTBOILED":"normal","HIGHJUMPKICK":"fighting","GLARE":"normal","DREAMEATER":"psychic","POISONGAS":"poison","BARRAGE":"normal","LEECHLIFE":"bug","LOVELYKISS":"normal","SKYATTACK":"flying","TRANSFORM":"normal","BUBBLE":"water","DIZZYPUNCH":"normal","SPORE":"grass","FLASH":"normal","PSYWAVE":"psychic","SPLASH":"normal","ACIDARMOR":"poison","CRABHAMMER":"water","EXPLOSION":"normal","FURYSWIPES":"normal","BONEMERANG":"ground","REST":"psychic","ROCKSLIDE":"rock","HYPERFANG":"normal","SHARPEN":"normal","CONVERSION":"normal","TRIATTACK":"normal","SUPERFANG":"normal","SLASH":"normal","SUBSTITUTE":"normal","STRUGGLE":"normal","SKETCH":"normal","TRIPLEKICK":"fighting","THIEF":"dark","SPIDERWEB":"bug","MINDREADER":"normal","NIGHTMARE":"ghost","FLAMEWHEEL":"fire","SNORE":"normal","CURSE":"ghost","FLAIL":"normal","CONVERSION2":"normal","AEROBLAST":"flying","COTTONSPORE":"grass","REVERSAL":"fighting","SPITE":"ghost","POWDERSNOW":"ice","PROTECT":"normal","MACHPUNCH":"fighting","SCARYFACE":"normal","FEINTATTACK":"dark","SWEETKISS":"normal","BELLYDRUM":"normal","SLUDGEBOMB":"poison","MUDSLAP":"ground","OCTAZOOKA":"water","SPIKES":"ground","ZAPCANNON":"electric","FORESIGHT":"normal","DESTINYBOND":"ghost","PERISHSONG":"normal","ICYWIND":"ice","DETECT":"fighting","BONERUSH":"ground","LOCKON":"normal","OUTRAGE":"dragon","SANDSTORM":"rock","GIGADRAIN":"grass","ENDURE":"normal","CHARM":"normal","ROLLOUT":"rock","FALSESWIPE":"normal","SWAGGER":"normal","MILKDRINK":"normal","SPARK":"electric","FURYCUTTER":"bug","STEELWING":"steel","MEANLOOK":"normal","ATTRACT":"normal","SLEEPTALK":"normal","HEALBELL":"normal","RETURN":"normal","PRESENT":"normal","FRUSTRATION":"normal","SAFEGUARD":"normal","PAINSPLIT":"normal","SACREDFIRE":"fire","MAGNITUDE":"ground","DYNAMICPUNCH":"fighting","MEGAHORN":"bug","DRAGONBREATH":"dragon","BATONPASS":"normal","ENCORE":"normal","PURSUIT":"dark","RAPIDSPIN":"normal","SWEETSCENT":"normal","IRONTAIL":"steel","METALCLAW":"steel","VITALTHROW":"fighting","MORNINGSUN":"normal","SYNTHESIS":"grass","MOONLIGHT":"normal","HIDDENPOWER":"normal","CROSSCHOP":"fighting","TWISTER":"dragon","RAINDANCE":"water","SUNNYDAY":"fire","CRUNCH":"dark","MIRRORCOAT":"psychic","PSYCHUP":"normal","EXTREMESPEED":"normal","ANCIENTPOWER":"rock","SHADOWBALL":"ghost","FUTURESIGHT":"psychic","ROCKSMASH":"fighting","WHIRLPOOL":"water","BEATUP":"dark","FAINTATTACK":"dark","HIJUMPKICK":"fighting","PSYCHICM":"psychic"};
+const moveType = name => MOVE_TYPES[String(name).toUpperCase().replace(/[^A-Z0-9]/g, "")] || "";
+function tint(hex, a){   // "#rrggbb" at alpha a (OBS's browser is too old for color-mix)
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+}
+function side(corner, f){
+  const d = el("div", "side"); d.append(modelImg(f.key, "pic"), el("div", "who " + corner, f.name));
+  if (f.hp){ const h = el("div", "mhp"); h.append(el("b", null, f.hp), "HP"); d.append(h); }   // max HP, rolled new every fight
+  const types = el("div", "types");   // the fighter's type(s) for this fight
+  for (const t of (f.types||[]).slice(0, 2)){
+    const chip = el("span", "ty", t); chip.style.background = TYPE_COLOURS[String(t).toLowerCase()] || "#68707e"; types.append(chip);
+  }
+  const mv = el("div", "mv");   // its 4 moves for this fight, each framed in its move type's colour
+  for (const m of (f.moves||[]).slice(0, 4)){
+    const box = el("span", null, m), col = TYPE_COLOURS[moveType(m)];
+    if (col){ box.style.borderColor = col; box.style.background = tint(col, .16); box.title = moveType(m); }
+    mv.append(box);
+  }
+  if (types.childElementCount) d.append(types);
+  if (mv.childElementCount) d.append(mv);
+  return d;
+}
+// Long names shrink until the whole name fits: never "..." or a cut-off name. Below `min` px a name
+// may wrap onto two lines at `wrap` px instead (the side panels).
+function fitText(w, min, wrap){
+  w.style.whiteSpace = w.style.lineHeight = w.style.fontSize = "";   // start from the stylesheet size
+  let lo = min, hi = parseFloat(getComputedStyle(w).fontSize);
+  w.style.whiteSpace = "nowrap"; w.style.fontSize = hi + "px";
+  if (w.scrollWidth <= w.clientWidth) return;
+  while (hi - lo > 1){ const mid = (lo + hi) >> 1; w.style.fontSize = mid + "px"; if (w.scrollWidth <= w.clientWidth) lo = mid; else hi = mid; }
+  w.style.fontSize = lo + "px";
+  if (wrap && w.scrollWidth > w.clientWidth){ w.style.whiteSpace = "normal"; w.style.fontSize = wrap + "px"; w.style.lineHeight = "1.1"; }
+}
+function fitCover(c){
+  for (const w of c.querySelectorAll(".who, .npt, .mv span"))
+    fitText(w, w.classList.contains("npt") ? 18 : w.tagName === "SPAN" ? 14 : 24);
+  const vs = [...c.querySelectorAll(".vs .who")];   // both matchup names the same size, so neither side looks favoured
+  if (vs.length === 2){ const px = Math.min(...vs.map(w => parseFloat(w.style.fontSize))); vs.forEach(w => w.style.fontSize = px + "px"); }
+}
+function fitNames(){ fitText($("rname"), 18, 17); fitText($("bname"), 18, 17); }
+if (document.fonts) document.fonts.ready.then(() => { fitNames(); fitCover($("cover")); });
+function cover(){
+  const c = $("cover");
+  if (!S || S.phase === "fighting"){ c.classList.add("hidden"); coverKey = ""; return; }
+  c.classList.remove("hidden");
+  const now = Date.now()/1000 + offset, V = S.victory;
+  // The screen's key first: the screen (and its fighter pictures) is only built when it changes, not every frame.
+  const vOn = V && now < V.until, mOn = !vOn && S.red && S.blue && (S.phase === "open" || S.phase === "locked");
+  if ((vOn ? "v" + V.until : mOn ? "m" + S.match + S.phase : "w") === coverKey){ betLine(c.querySelector(".betline"), now); return; }
+  let key, kids;
+  if (V && now < V.until){
+    key = "v" + V.until;
+    if (V.winner){
+      kids = [el("div","tag " + V.winner, (SIDE_NAME[V.winner] || V.winner) + " wins"),
+              el("div","who " + V.winner, V.name || SIDE_NAME[V.winner] || V.winner),
+              el("div","line", turnsText(V.turns))];
+      const ul = el("ul");
+      for (const w of (V.winners||[]).slice(0, 3)){ const li = el("li", null, w.user + " "); li.append(el("b", null, "+" + fmt(w.gain))); ul.append(li); }
+      kids.push(ul);
+      if (V.follow) kids.push(el("div","follow","Enjoying the fights? Please consider following the channel. Thank you!"));
+      if (V.key){   // the winner's in-game model, cut out on a transparent background (data/models)
+        const img = modelImg(V.key, "model"), txt = el("div","txt");
+        img.addEventListener("error", () => { img.remove(); c.classList.remove("withmodel"); });
+        txt.append(...kids); kids = [img, txt];
+      }
+    } else if (V.outcome && V.outcome !== "refund" && V.outcome !== "empty"){   // double KO that paid tie bets
+      kids = [el("div","tag gold","Tie"), el("div","who","Double KO"), el("div","line","Tie bets pay out")];
+      const ul = el("ul");
+      for (const w of (V.winners||[]).slice(0, 3)){ const li = el("li", null, w.user + " "); li.append(el("b", null, "+" + fmt(w.gain))); ul.append(li); }
+      kids.push(ul);
+    } else kids = [el("div","tag gold","No contest"), el("div","line", V.reason || "draw"), el("div","line","All bets refunded")];
+    if (V.song){   // the game's victory track, shown like Now playing on the next-fight screen
+      const np = el("div","np"); np.append(el("span","npl","\u266A Now playing"), el("span","npt", V.song));
+      if (kids[0].tagName === "IMG") kids[1].append(np); else kids.push(np);
+    }
+  } else if (S.red && S.blue && (S.phase === "open" || S.phase === "locked")){
+    key = "m" + S.match + S.phase;
+    const vs = el("div","vs");
+    vs.append(side("red", S.red), el("div","x","VS"), side("blue", S.blue));
+    kids = [logo(), el("div","tag gold","Next fight"), vs, el("div","line betline")];
+    if (S.double){   // 1 fight in 10: the house's credits for the winning side are doubled
+      const d = el("div","dbl");
+      const hb = S.house_bonus || {word: "Double", credits: 2 * S.double.red};   // older runs: double
+      d.append(el("span","badge", hb.word + " house bet"),
+               el("span","msg","The house puts up " + fmt(hb.credits) + " credits for the winning side"));
+      kids.splice(2, 0, d);
+    }
+    if (S.mascot && S.mascot.dex && S.phase === "open"){   // the chat-art Pokemon in the corner (data/mascots)
+      const m = el("div","mascot"), img = el("img");
+      img.alt = ""; img.src = "/mascot/" + String(S.mascot.dex).padStart(3, "0") + ".webp";
+      img.addEventListener("error", () => { m.remove(); c.classList.remove("mascoted"); });
+      m.append(el("div","bubble","Place your bets!"), img);
+      kids.push(m);
+    }
+    if (S.arena){  // the arena this fight will be in, right above the music
+      const ar = el("div","np"); ar.append(el("span","npl","Arena"), el("span","npt", S.arena)); kids.push(ar);
+    }
+    if (S.song){   // the Stadium 2 track the game is playing during the bet window
+      const np = el("div","np"); np.append(el("span","npl","\u266A Now playing"), el("span","npt", S.song)); kids.push(np);
+    }
+  } else { key = "w"; kids = [logo("lg"), el("div","line","Next fight soon")]; }
+  if (key !== coverKey){
+    coverKey = key; betKey = ""; fill(c, kids); c.classList.toggle("withmodel", kids[0].tagName === "IMG");
+    c.classList.toggle("mascoted", !!c.querySelector(".mascot"));
+    if (key[0] === "m" && S.phase === "open") announce(S.match, S.red.key, S.blue.key, [...c.querySelectorAll("img")]);
+    fitCover(c);
+  }
+  betLine(c.querySelector(".betline"), now);
+}
+
+// "X is all-in with Y credits on Z!" replaces the line under the matchup for a few seconds.
+let betKey = "";
+function betLine(node, now){
+  if (!node) return;
+  const A = S.allin, on = A && now < A.until && S.phase === "open";
+  const key = on ? "a" + A.until : S.phase;
+  if (key === betKey) return;
+  betKey = key;
+  if (!on){
+    const t = el("span","bt", S.phase === "open" ? "Bets open: !b, !g or !tie with an amount" : "Bets locked. Fight starting");
+    fill(node, [t]);
+    let px = 40;   // narrower beside the corner mascot: shrink instead of reaching it
+    while (t.offsetWidth > node.clientWidth && px > 24){ px -= 2; t.style.fontSize = px + "px"; }
+    return;
+  }
+  const pill = el("div","allin"), msg = el("span","msg");
+  msg.append(el("b", null, A.user), " is all-in with ", el("b","amt", fmt(A.credits)), " credits on ",
+             el("b", A.side === "red" || A.side === "blue" ? A.side : "", A.name || SIDE_NAME[A.side] || A.side), "!");
+  pill.append(el("span","badge","ALL-IN"), msg);
+  fill(node, [pill]);
+  let px = 38;   // a long name or number shrinks the text instead of being cut off
+  while (msg.scrollWidth > msg.clientWidth && px > 22){ px -= 2; pill.style.fontSize = px + "px"; }
+}
+
+// The announcer calls the matchup ("LeBron James versus Michael Cera") once per match, as soon as both
+// fighters' models have loaded. Clips in data/voices/names, served at /voice/: <key>.wav (said before
+// "versus"), versus.wav, <key>_end.wav (said after it, ending the line).
+let announced = null;
+function announce(match, red, blue, imgs){
+  if (announced === match || location.search.includes("once")) return;
+  announced = match;
+  const loaded = imgs.map(i => i.complete ? null : new Promise(r => {
+    i.addEventListener("load", r, {once: true}); i.addEventListener("error", r, {once: true}); }));
+  Promise.all(loaded).then(() => {
+    if (!S || S.match !== match) return;   // the matchup changed while the models loaded
+    playClips([red, "versus", blue + "_end"].map(k => "/voice/" + encodeURIComponent(k || "none") + ".wav"));
+  });
+}
+function playClips(urls){
+  // Load every clip first; if any is missing (a fighter without a voice yet), say nothing.
+  const clips = urls.map(u => new Audio(u));
+  Promise.all(clips.map(a => new Promise(r => {
+    a.addEventListener("canplaythrough", () => r(true), {once: true});
+    a.addEventListener("error", () => r(false), {once: true});
+    a.load();
+  }))).then(ok => { if (ok.every(Boolean)) playNext(clips); });
+}
+function playNext(clips){
+  if (!clips.length) return;
+  let done = false;
+  const a = clips[0], next = () => { if (!done){ done = true; playNext(clips.slice(1)); } };
+  a.addEventListener("ended", next, {once: true}); a.addEventListener("error", next, {once: true});
+  a.play().catch(next);
+}
+
+function setScene(){   // which stadium picture is behind the between-fights screen
+  if (!S || S.phase === "fighting") return;
+  const V = S.victory, c = $("cover");
+  let s = "neutral";
+  if (V && Date.now()/1000 + offset < V.until) s = V.winner === "red" ? "blue" : V.winner === "blue" ? "green" : "neutral";
+  else if (S.red && S.blue && (S.phase === "open" || S.phase === "locked")) s = "next";
+  if (c.dataset.scene !== s) c.dataset.scene = s;
+}
+function tick(){
+  setScene();
+  if (S && S.phase === "open" && S.deadline){
+    const left = Math.max(0, S.deadline - (Date.now()/1000 + offset));
+    $("big").textContent = Math.ceil(left) + "s";
+    $("sub").textContent = "to place bets";
+    $("timefill").style.width = (100 * left / windowLen) + "%";
+  } else $("timefill").style.width = "0%";
+  cover();
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+function connect(){
+  const es = new EventSource("/events");
+  let lost = null;
+  es.onmessage = e => { clearTimeout(lost); lost = null; $("offline").classList.add("hidden");
+                        if (!PAUSED) $("restart").classList.add("hidden"); render(JSON.parse(e.data)); };
+  // EventSource reconnects by itself; only show the notice if it stays down for a few seconds.
+  // Down after a planned restart notice: the full "Restarting" card instead.
+  es.onerror = () => { if (!lost) lost = setTimeout(() => NOTICE ? showRestart(NOTICE) : $("offline").classList.remove("hidden"), NOTICE ? 1500 : 4000); };
+}
+let PAUSED = false;
+function showRestart(n, applying){
+  const r = $("restart"), kids = [logo(), el("div","big", applying ? "Applying changes" : "Restarting"),
+    el("div","eta", applying ? "Next fight shortly" : "Back in approx " + n.eta_min + " minute" + (n.eta_min === 1 ? "" : "s"))];
+  const d = el("div","dots"); d.append(el("i"), el("i"), el("i")); kids.push(d);
+  if ((n.adding || []).length){
+    const box = el("div","add"), ul = el("ul");
+    box.append(el("h4", null, "Adding"));
+    for (const a of n.adding) ul.append(el("li", null, a));
+    box.append(ul); kids.push(box);
+  }
+  fill(r, kids); r.classList.remove("hidden");
+}
+if (location.search.includes("restartcard")) fetch("/state").then(r => r.json()).then(s => s.notice && showRestart(s.notice));
+// ?once renders a single snapshot (for screenshots and debugging); otherwise stay live.
+if (location.search.includes("once")) document.body.classList.add("still"), fetch("/state").then(r => r.json()).then(render);
+else connect();
+</script>
+</body>
+</html>

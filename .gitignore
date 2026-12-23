@@ -1,0 +1,44 @@
+# Secrets and private settings: never commit
+owner.key
+settings.toml
+twitch_secrets.json
+*.secret
+
+# Game data: never commit ROMs, saves or build output
+*.z64
+*.n64
+*.v64
+*.st[0-9]
+*.state
+*.sav
+*.eep
+*.fla
+*.sra
+gamedata/
+roms/
+
+# Runs and caches
+runs/
+*.db
+*.db-wal
+*.db-shm
+__pycache__/
+*.pyc
+
+# Private assets and local output: never commit
+refs/
+research/
+results/
+data/voices/
+data/skins/
+data/models/
+alerts.jsonl
+status.json
+data/mascots/
+data/models_webp_hold/
+data/review/
+data/backup-*/
+data/blocked_terms.txt
+*.bak*
+*.orig
+*.before-*

@@ -1,0 +1,1262 @@
+{
+"ABSORB": {
+"const": "ABSORB",
+"id": 71,
+"pp": 20
+},
+"ACID": {
+"const": "ACID",
+"id": 51,
+"pp": 30
+},
+"ACIDARMOR": {
+"const": "ACID_ARMOR",
+"id": 151,
+"pp": 40
+},
+"AEROBLAST": {
+"const": "AEROBLAST",
+"id": 177,
+"pp": 5
+},
+"AGILITY": {
+"const": "AGILITY",
+"id": 97,
+"pp": 30
+},
+"AMNESIA": {
+"const": "AMNESIA",
+"id": 133,
+"pp": 20
+},
+"ANCIENTPOWER": {
+"const": "ANCIENTPOWER",
+"id": 246,
+"pp": 5
+},
+"ATTRACT": {
+"const": "ATTRACT",
+"id": 213,
+"pp": 15
+},
+"AURORABEAM": {
+"const": "AURORA_BEAM",
+"id": 62,
+"pp": 20
+},
+"BARRAGE": {
+"const": "BARRAGE",
+"id": 140,
+"pp": 20
+},
+"BARRIER": {
+"const": "BARRIER",
+"id": 112,
+"pp": 30
+},
+"BATONPASS": {
+"const": "BATON_PASS",
+"id": 226,
+"pp": 40
+},
+"BEATUP": {
+"const": "BEAT_UP",
+"id": 251,
+"pp": 10
+},
+"BELLYDRUM": {
+"const": "BELLY_DRUM",
+"id": 187,
+"pp": 10
+},
+"BIDE": {
+"const": "BIDE",
+"id": 117,
+"pp": 10
+},
+"BIND": {
+"const": "BIND",
+"id": 20,
+"pp": 20
+},
+"BITE": {
+"const": "BITE",
+"id": 44,
+"pp": 25
+},
+"BLIZZARD": {
+"const": "BLIZZARD",
+"id": 59,
+"pp": 5
+},
+"BODYSLAM": {
+"const": "BODY_SLAM",
+"id": 34,
+"pp": 15
+},
+"BONECLUB": {
+"const": "BONE_CLUB",
+"id": 125,
+"pp": 20
+},
+"BONEMERANG": {
+"const": "BONEMERANG",
+"id": 155,
+"pp": 10
+},
+"BONERUSH": {
+"const": "BONE_RUSH",
+"id": 198,
+"pp": 10
+},
+"BUBBLE": {
+"const": "BUBBLE",
+"id": 145,
+"pp": 30
+},
+"BUBBLEBEAM": {
+"const": "BUBBLEBEAM",
+"id": 61,
+"pp": 20
+},
+"CHARM": {
+"const": "CHARM",
+"id": 204,
+"pp": 20
+},
+"CLAMP": {
+"const": "CLAMP",
+"id": 128,
+"pp": 10
+},
+"COMETPUNCH": {
+"const": "COMET_PUNCH",
+"id": 4,
+"pp": 15
+},
+"CONFUSERAY": {
+"const": "CONFUSE_RAY",
+"id": 109,
+"pp": 10
+},
+"CONFUSION": {
+"const": "CONFUSION",
+"id": 93,
+"pp": 25
+},
+"CONSTRICT": {
+"const": "CONSTRICT",
+"id": 132,
+"pp": 35
+},
+"CONVERSION": {
+"const": "CONVERSION",
+"id": 160,
+"pp": 30
+},
+"CONVERSION2": {
+"const": "CONVERSION2",
+"id": 176,
+"pp": 30
+},
+"COTTONSPORE": {
+"const": "COTTON_SPORE",
+"id": 178,
+"pp": 40
+},
+"COUNTER": {
+"const": "COUNTER",
+"id": 68,
+"pp": 20
+},
+"CRABHAMMER": {
+"const": "CRABHAMMER",
+"id": 152,
+"pp": 10
+},
+"CROSSCHOP": {
+"const": "CROSS_CHOP",
+"id": 238,
+"pp": 5
+},
+"CRUNCH": {
+"const": "CRUNCH",
+"id": 242,
+"pp": 15
+},
+"CURSE": {
+"const": "CURSE",
+"id": 174,
+"pp": 10
+},
+"CUT": {
+"const": "CUT",
+"id": 15,
+"pp": 30
+},
+"DEFENSECURL": {
+"const": "DEFENSE_CURL",
+"id": 111,
+"pp": 40
+},
+"DESTINYBOND": {
+"const": "DESTINY_BOND",
+"id": 194,
+"pp": 5
+},
+"DETECT": {
+"const": "DETECT",
+"id": 197,
+"pp": 5
+},
+"DIG": {
+"const": "DIG",
+"id": 91,
+"pp": 10
+},
+"DISABLE": {
+"const": "DISABLE",
+"id": 50,
+"pp": 20
+},
+"DIZZYPUNCH": {
+"const": "DIZZY_PUNCH",
+"id": 146,
+"pp": 10
+},
+"DOUBLEEDGE": {
+"const": "DOUBLE_EDGE",
+"id": 38,
+"pp": 15
+},
+"DOUBLEKICK": {
+"const": "DOUBLE_KICK",
+"id": 24,
+"pp": 30
+},
+"DOUBLESLAP": {
+"const": "DOUBLESLAP",
+"id": 3,
+"pp": 10
+},
+"DOUBLETEAM": {
+"const": "DOUBLE_TEAM",
+"id": 104,
+"pp": 15
+},
+"DRAGONBREATH": {
+"const": "DRAGONBREATH",
+"id": 225,
+"pp": 20
+},
+"DRAGONRAGE": {
+"const": "DRAGON_RAGE",
+"id": 82,
+"pp": 10
+},
+"DREAMEATER": {
+"const": "DREAM_EATER",
+"id": 138,
+"pp": 15
+},
+"DRILLPECK": {
+"const": "DRILL_PECK",
+"id": 65,
+"pp": 20
+},
+"DYNAMICPUNCH": {
+"const": "DYNAMICPUNCH",
+"id": 223,
+"pp": 5
+},
+"EARTHQUAKE": {
+"const": "EARTHQUAKE",
+"id": 89,
+"pp": 10
+},
+"EGGBOMB": {
+"const": "EGG_BOMB",
+"id": 121,
+"pp": 10
+},
+"EMBER": {
+"const": "EMBER",
+"id": 52,
+"pp": 25
+},
+"ENCORE": {
+"const": "ENCORE",
+"id": 227,
+"pp": 5
+},
+"ENDURE": {
+"const": "ENDURE",
+"id": 203,
+"pp": 10
+},
+"EXPLOSION": {
+"const": "EXPLOSION",
+"id": 153,
+"pp": 5
+},
+"EXTREMESPEED": {
+"const": "EXTREMESPEED",
+"id": 245,
+"pp": 5
+},
+"FAINTATTACK": {
+"const": "FAINT_ATTACK",
+"id": 185,
+"pp": 20
+},
+"FALSESWIPE": {
+"const": "FALSE_SWIPE",
+"id": 206,
+"pp": 40
+},
+"FIREBLAST": {
+"const": "FIRE_BLAST",
+"id": 126,
+"pp": 5
+},
+"FIREPUNCH": {
+"const": "FIRE_PUNCH",
+"id": 7,
+"pp": 15
+},
+"FIRESPIN": {
+"const": "FIRE_SPIN",
+"id": 83,
+"pp": 15
+},
+"FISSURE": {
+"const": "FISSURE",
+"id": 90,
+"pp": 5
+},
+"FLAIL": {
+"const": "FLAIL",
+"id": 175,
+"pp": 15
+},
+"FLAMETHROWER": {
+"const": "FLAMETHROWER",
+"id": 53,
+"pp": 15
+},
+"FLAMEWHEEL": {
+"const": "FLAME_WHEEL",
+"id": 172,
+"pp": 25
+},
+"FLASH": {
+"const": "FLASH",
+"id": 148,
+"pp": 20
+},
+"FLY": {
+"const": "FLY",
+"id": 19,
+"pp": 15
+},
+"FOCUSENERGY": {
+"const": "FOCUS_ENERGY",
+"id": 116,
+"pp": 30
+},
+"FORESIGHT": {
+"const": "FORESIGHT",
+"id": 193,
+"pp": 40
+},
+"FRUSTRATION": {
+"const": "FRUSTRATION",
+"id": 218,
+"pp": 20
+},
+"FURYATTACK": {
+"const": "FURY_ATTACK",
+"id": 31,
+"pp": 20
+},
+"FURYCUTTER": {
+"const": "FURY_CUTTER",
+"id": 210,
+"pp": 20
+},
+"FURYSWIPES": {
+"const": "FURY_SWIPES",
+"id": 154,
+"pp": 15
+},
+"FUTURESIGHT": {
+"const": "FUTURE_SIGHT",
+"id": 248,
+"pp": 15
+},
+"GIGADRAIN": {
+"const": "GIGA_DRAIN",
+"id": 202,
+"pp": 5
+},
+"GLARE": {
+"const": "GLARE",
+"id": 137,
+"pp": 30
+},
+"GROWL": {
+"const": "GROWL",
+"id": 45,
+"pp": 40
+},
+"GROWTH": {
+"const": "GROWTH",
+"id": 74,
+"pp": 40
+},
+"GUILLOTINE": {
+"const": "GUILLOTINE",
+"id": 12,
+"pp": 5
+},
+"GUST": {
+"const": "GUST",
+"id": 16,
+"pp": 35
+},
+"HARDEN": {
+"const": "HARDEN",
+"id": 106,
+"pp": 30
+},
+"HAZE": {
+"const": "HAZE",
+"id": 114,
+"pp": 30
+},
+"HEADBUTT": {
+"const": "HEADBUTT",
+"id": 29,
+"pp": 15
+},
+"HEALBELL": {
+"const": "HEAL_BELL",
+"id": 215,
+"pp": 5
+},
+"HIDDENPOWER": {
+"const": "HIDDEN_POWER",
+"id": 237,
+"pp": 15
+},
+"HIJUMPKICK": {
+"const": "HI_JUMP_KICK",
+"id": 136,
+"pp": 20
+},
+"HORNATTACK": {
+"const": "HORN_ATTACK",
+"id": 30,
+"pp": 25
+},
+"HORNDRILL": {
+"const": "HORN_DRILL",
+"id": 32,
+"pp": 5
+},
+"HYDROPUMP": {
+"const": "HYDRO_PUMP",
+"id": 56,
+"pp": 5
+},
+"HYPERBEAM": {
+"const": "HYPER_BEAM",
+"id": 63,
+"pp": 5
+},
+"HYPERFANG": {
+"const": "HYPER_FANG",
+"id": 158,
+"pp": 15
+},
+"HYPNOSIS": {
+"const": "HYPNOSIS",
+"id": 95,
+"pp": 20
+},
+"ICEBEAM": {
+"const": "ICE_BEAM",
+"id": 58,
+"pp": 10
+},
+"ICEPUNCH": {
+"const": "ICE_PUNCH",
+"id": 8,
+"pp": 15
+},
+"ICYWIND": {
+"const": "ICY_WIND",
+"id": 196,
+"pp": 15
+},
+"IRONTAIL": {
+"const": "IRON_TAIL",
+"id": 231,
+"pp": 15
+},
+"JUMPKICK": {
+"const": "JUMP_KICK",
+"id": 26,
+"pp": 25
+},
+"KARATECHOP": {
+"const": "KARATE_CHOP",
+"id": 2,
+"pp": 25
+},
+"KINESIS": {
+"const": "KINESIS",
+"id": 134,
+"pp": 15
+},
+"LEECHLIFE": {
+"const": "LEECH_LIFE",
+"id": 141,
+"pp": 15
+},
+"LEECHSEED": {
+"const": "LEECH_SEED",
+"id": 73,
+"pp": 10
+},
+"LEER": {
+"const": "LEER",
+"id": 43,
+"pp": 30
+},
+"LICK": {
+"const": "LICK",
+"id": 122,
+"pp": 30
+},
+"LIGHTSCREEN": {
+"const": "LIGHT_SCREEN",
+"id": 113,
+"pp": 30
+},
+"LOCKON": {
+"const": "LOCK_ON",
+"id": 199,
+"pp": 5
+},
+"LOVELYKISS": {
+"const": "LOVELY_KISS",
+"id": 142,
+"pp": 10
+},
+"LOWKICK": {
+"const": "LOW_KICK",
+"id": 67,
+"pp": 20
+},
+"MACHPUNCH": {
+"const": "MACH_PUNCH",
+"id": 183,
+"pp": 30
+},
+"MAGNITUDE": {
+"const": "MAGNITUDE",
+"id": 222,
+"pp": 30
+},
+"MEANLOOK": {
+"const": "MEAN_LOOK",
+"id": 212,
+"pp": 5
+},
+"MEDITATE": {
+"const": "MEDITATE",
+"id": 96,
+"pp": 40
+},
+"MEGADRAIN": {
+"const": "MEGA_DRAIN",
+"id": 72,
+"pp": 10
+},
+"MEGAHORN": {
+"const": "MEGAHORN",
+"id": 224,
+"pp": 10
+},
+"MEGAKICK": {
+"const": "MEGA_KICK",
+"id": 25,
+"pp": 5
+},
+"MEGAPUNCH": {
+"const": "MEGA_PUNCH",
+"id": 5,
+"pp": 20
+},
+"METALCLAW": {
+"const": "METAL_CLAW",
+"id": 232,
+"pp": 35
+},
+"METRONOME": {
+"const": "METRONOME",
+"id": 118,
+"pp": 10
+},
+"MILKDRINK": {
+"const": "MILK_DRINK",
+"id": 208,
+"pp": 10
+},
+"MIMIC": {
+"const": "MIMIC",
+"id": 102,
+"pp": 10
+},
+"MINDREADER": {
+"const": "MIND_READER",
+"id": 170,
+"pp": 5
+},
+"MINIMIZE": {
+"const": "MINIMIZE",
+"id": 107,
+"pp": 20
+},
+"MIRRORCOAT": {
+"const": "MIRROR_COAT",
+"id": 243,
+"pp": 20
+},
+"MIRRORMOVE": {
+"const": "MIRROR_MOVE",
+"id": 119,
+"pp": 20
+},
+"MIST": {
+"const": "MIST",
+"id": 54,
+"pp": 30
+},
+"MOONLIGHT": {
+"const": "MOONLIGHT",
+"id": 236,
+"pp": 5
+},
+"MORNINGSUN": {
+"const": "MORNING_SUN",
+"id": 234,
+"pp": 5
+},
+"MUDSLAP": {
+"const": "MUD_SLAP",
+"id": 189,
+"pp": 10
+},
+"NIGHTMARE": {
+"const": "NIGHTMARE",
+"id": 171,
+"pp": 15
+},
+"NIGHTSHADE": {
+"const": "NIGHT_SHADE",
+"id": 101,
+"pp": 15
+},
+"OCTAZOOKA": {
+"const": "OCTAZOOKA",
+"id": 190,
+"pp": 10
+},
+"OUTRAGE": {
+"const": "OUTRAGE",
+"id": 200,
+"pp": 15
+},
+"PAINSPLIT": {
+"const": "PAIN_SPLIT",
+"id": 220,
+"pp": 20
+},
+"PAYDAY": {
+"const": "PAY_DAY",
+"id": 6,
+"pp": 20
+},
+"PECK": {
+"const": "PECK",
+"id": 64,
+"pp": 35
+},
+"PERISHSONG": {
+"const": "PERISH_SONG",
+"id": 195,
+"pp": 5
+},
+"PETALDANCE": {
+"const": "PETAL_DANCE",
+"id": 80,
+"pp": 20
+},
+"PINMISSILE": {
+"const": "PIN_MISSILE",
+"id": 42,
+"pp": 20
+},
+"POISONGAS": {
+"const": "POISON_GAS",
+"id": 139,
+"pp": 40
+},
+"POISONPOWDER": {
+"const": "POISONPOWDER",
+"id": 77,
+"pp": 35
+},
+"POISONSTING": {
+"const": "POISON_STING",
+"id": 40,
+"pp": 35
+},
+"POUND": {
+"const": "POUND",
+"id": 1,
+"pp": 35
+},
+"POWDERSNOW": {
+"const": "POWDER_SNOW",
+"id": 181,
+"pp": 25
+},
+"PRESENT": {
+"const": "PRESENT",
+"id": 217,
+"pp": 15
+},
+"PROTECT": {
+"const": "PROTECT",
+"id": 182,
+"pp": 10
+},
+"PSYBEAM": {
+"const": "PSYBEAM",
+"id": 60,
+"pp": 20
+},
+"PSYCHIC": {
+"const": "PSYCHIC_M",
+"id": 94,
+"pp": 10
+},
+"PSYCHICM": {
+"const": "PSYCHIC_M",
+"id": 94,
+"pp": 10
+},
+"PSYCHUP": {
+"const": "PSYCH_UP",
+"id": 244,
+"pp": 10
+},
+"PSYWAVE": {
+"const": "PSYWAVE",
+"id": 149,
+"pp": 15
+},
+"PURSUIT": {
+"const": "PURSUIT",
+"id": 228,
+"pp": 20
+},
+"QUICKATTACK": {
+"const": "QUICK_ATTACK",
+"id": 98,
+"pp": 30
+},
+"RAGE": {
+"const": "RAGE",
+"id": 99,
+"pp": 20
+},
+"RAINDANCE": {
+"const": "RAIN_DANCE",
+"id": 240,
+"pp": 5
+},
+"RAPIDSPIN": {
+"const": "RAPID_SPIN",
+"id": 229,
+"pp": 40
+},
+"RAZORLEAF": {
+"const": "RAZOR_LEAF",
+"id": 75,
+"pp": 25
+},
+"RAZORWIND": {
+"const": "RAZOR_WIND",
+"id": 13,
+"pp": 10
+},
+"RECOVER": {
+"const": "RECOVER",
+"id": 105,
+"pp": 20
+},
+"REFLECT": {
+"const": "REFLECT",
+"id": 115,
+"pp": 20
+},
+"REST": {
+"const": "REST",
+"id": 156,
+"pp": 10
+},
+"RETURN": {
+"const": "RETURN",
+"id": 216,
+"pp": 20
+},
+"REVERSAL": {
+"const": "REVERSAL",
+"id": 179,
+"pp": 15
+},
+"ROAR": {
+"const": "ROAR",
+"id": 46,
+"pp": 20
+},
+"ROCKSLIDE": {
+"const": "ROCK_SLIDE",
+"id": 157,
+"pp": 10
+},
+"ROCKSMASH": {
+"const": "ROCK_SMASH",
+"id": 249,
+"pp": 15
+},
+"ROCKTHROW": {
+"const": "ROCK_THROW",
+"id": 88,
+"pp": 15
+},
+"ROLLINGKICK": {
+"const": "ROLLING_KICK",
+"id": 27,
+"pp": 15
+},
+"ROLLOUT": {
+"const": "ROLLOUT",
+"id": 205,
+"pp": 20
+},
+"SACREDFIRE": {
+"const": "SACRED_FIRE",
+"id": 221,
+"pp": 5
+},
+"SAFEGUARD": {
+"const": "SAFEGUARD",
+"id": 219,
+"pp": 25
+},
+"SANDATTACK": {
+"const": "SAND_ATTACK",
+"id": 28,
+"pp": 15
+},
+"SANDSTORM": {
+"const": "SANDSTORM",
+"id": 201,
+"pp": 10
+},
+"SCARYFACE": {
+"const": "SCARY_FACE",
+"id": 184,
+"pp": 10
+},
+"SCRATCH": {
+"const": "SCRATCH",
+"id": 10,
+"pp": 35
+},
+"SCREECH": {
+"const": "SCREECH",
+"id": 103,
+"pp": 40
+},
+"SEISMICTOSS": {
+"const": "SEISMIC_TOSS",
+"id": 69,
+"pp": 20
+},
+"SELFDESTRUCT": {
+"const": "SELFDESTRUCT",
+"id": 120,
+"pp": 5
+},
+"SHADOWBALL": {
+"const": "SHADOW_BALL",
+"id": 247,
+"pp": 15
+},
+"SHARPEN": {
+"const": "SHARPEN",
+"id": 159,
+"pp": 30
+},
+"SING": {
+"const": "SING",
+"id": 47,
+"pp": 15
+},
+"SKETCH": {
+"const": "SKETCH",
+"id": 166,
+"pp": 1
+},
+"SKULLBASH": {
+"const": "SKULL_BASH",
+"id": 130,
+"pp": 15
+},
+"SKYATTACK": {
+"const": "SKY_ATTACK",
+"id": 143,
+"pp": 5
+},
+"SLAM": {
+"const": "SLAM",
+"id": 21,
+"pp": 20
+},
+"SLASH": {
+"const": "SLASH",
+"id": 163,
+"pp": 20
+},
+"SLEEPPOWDER": {
+"const": "SLEEP_POWDER",
+"id": 79,
+"pp": 15
+},
+"SLEEPTALK": {
+"const": "SLEEP_TALK",
+"id": 214,
+"pp": 10
+},
+"SLUDGE": {
+"const": "SLUDGE",
+"id": 124,
+"pp": 20
+},
+"SLUDGEBOMB": {
+"const": "SLUDGE_BOMB",
+"id": 188,
+"pp": 10
+},
+"SMOG": {
+"const": "SMOG",
+"id": 123,
+"pp": 20
+},
+"SMOKESCREEN": {
+"const": "SMOKESCREEN",
+"id": 108,
+"pp": 20
+},
+"SNORE": {
+"const": "SNORE",
+"id": 173,
+"pp": 15
+},
+"SOFTBOILED": {
+"const": "SOFTBOILED",
+"id": 135,
+"pp": 10
+},
+"SOLARBEAM": {
+"const": "SOLARBEAM",
+"id": 76,
+"pp": 10
+},
+"SONICBOOM": {
+"const": "SONICBOOM",
+"id": 49,
+"pp": 20
+},
+"SPARK": {
+"const": "SPARK",
+"id": 209,
+"pp": 20
+},
+"SPIDERWEB": {
+"const": "SPIDER_WEB",
+"id": 169,
+"pp": 10
+},
+"SPIKECANNON": {
+"const": "SPIKE_CANNON",
+"id": 131,
+"pp": 15
+},
+"SPIKES": {
+"const": "SPIKES",
+"id": 191,
+"pp": 20
+},
+"SPITE": {
+"const": "SPITE",
+"id": 180,
+"pp": 10
+},
+"SPLASH": {
+"const": "SPLASH",
+"id": 150,
+"pp": 40
+},
+"SPORE": {
+"const": "SPORE",
+"id": 147,
+"pp": 15
+},
+"STEELWING": {
+"const": "STEEL_WING",
+"id": 211,
+"pp": 25
+},
+"STOMP": {
+"const": "STOMP",
+"id": 23,
+"pp": 20
+},
+"STRENGTH": {
+"const": "STRENGTH",
+"id": 70,
+"pp": 15
+},
+"STRINGSHOT": {
+"const": "STRING_SHOT",
+"id": 81,
+"pp": 40
+},
+"STRUGGLE": {
+"const": "STRUGGLE",
+"id": 165,
+"pp": 1
+},
+"STUNSPORE": {
+"const": "STUN_SPORE",
+"id": 78,
+"pp": 30
+},
+"SUBMISSION": {
+"const": "SUBMISSION",
+"id": 66,
+"pp": 25
+},
+"SUBSTITUTE": {
+"const": "SUBSTITUTE",
+"id": 164,
+"pp": 10
+},
+"SUNNYDAY": {
+"const": "SUNNY_DAY",
+"id": 241,
+"pp": 5
+},
+"SUPERFANG": {
+"const": "SUPER_FANG",
+"id": 162,
+"pp": 10
+},
+"SUPERSONIC": {
+"const": "SUPERSONIC",
+"id": 48,
+"pp": 20
+},
+"SURF": {
+"const": "SURF",
+"id": 57,
+"pp": 15
+},
+"SWAGGER": {
+"const": "SWAGGER",
+"id": 207,
+"pp": 15
+},
+"SWEETKISS": {
+"const": "SWEET_KISS",
+"id": 186,
+"pp": 10
+},
+"SWEETSCENT": {
+"const": "SWEET_SCENT",
+"id": 230,
+"pp": 20
+},
+"SWIFT": {
+"const": "SWIFT",
+"id": 129,
+"pp": 20
+},
+"SWORDSDANCE": {
+"const": "SWORDS_DANCE",
+"id": 14,
+"pp": 30
+},
+"SYNTHESIS": {
+"const": "SYNTHESIS",
+"id": 235,
+"pp": 5
+},
+"TACKLE": {
+"const": "TACKLE",
+"id": 33,
+"pp": 35
+},
+"TAILWHIP": {
+"const": "TAIL_WHIP",
+"id": 39,
+"pp": 30
+},
+"TAKEDOWN": {
+"const": "TAKE_DOWN",
+"id": 36,
+"pp": 20
+},
+"TELEPORT": {
+"const": "TELEPORT",
+"id": 100,
+"pp": 20
+},
+"THIEF": {
+"const": "THIEF",
+"id": 168,
+"pp": 10
+},
+"THRASH": {
+"const": "THRASH",
+"id": 37,
+"pp": 20
+},
+"THUNDER": {
+"const": "THUNDER",
+"id": 87,
+"pp": 10
+},
+"THUNDERBOLT": {
+"const": "THUNDERBOLT",
+"id": 85,
+"pp": 15
+},
+"THUNDERPUNCH": {
+"const": "THUNDERPUNCH",
+"id": 9,
+"pp": 15
+},
+"THUNDERSHOCK": {
+"const": "THUNDERSHOCK",
+"id": 84,
+"pp": 30
+},
+"THUNDERWAVE": {
+"const": "THUNDER_WAVE",
+"id": 86,
+"pp": 20
+},
+"TOXIC": {
+"const": "TOXIC",
+"id": 92,
+"pp": 10
+},
+"TRANSFORM": {
+"const": "TRANSFORM",
+"id": 144,
+"pp": 10
+},
+"TRIATTACK": {
+"const": "TRI_ATTACK",
+"id": 161,
+"pp": 10
+},
+"TRIPLEKICK": {
+"const": "TRIPLE_KICK",
+"id": 167,
+"pp": 10
+},
+"TWINEEDLE": {
+"const": "TWINEEDLE",
+"id": 41,
+"pp": 20
+},
+"TWISTER": {
+"const": "TWISTER",
+"id": 239,
+"pp": 20
+},
+"VICEGRIP": {
+"const": "VICEGRIP",
+"id": 11,
+"pp": 30
+},
+"VINEWHIP": {
+"const": "VINE_WHIP",
+"id": 22,
+"pp": 10
+},
+"VITALTHROW": {
+"const": "VITAL_THROW",
+"id": 233,
+"pp": 10
+},
+"WATERFALL": {
+"const": "WATERFALL",
+"id": 127,
+"pp": 15
+},
+"WATERGUN": {
+"const": "WATER_GUN",
+"id": 55,
+"pp": 25
+},
+"WHIRLPOOL": {
+"const": "WHIRLPOOL",
+"id": 250,
+"pp": 15
+},
+"WHIRLWIND": {
+"const": "WHIRLWIND",
+"id": 18,
+"pp": 20
+},
+"WINGATTACK": {
+"const": "WING_ATTACK",
+"id": 17,
+"pp": 35
+},
+"WITHDRAW": {
+"const": "WITHDRAW",
+"id": 110,
+"pp": 40
+},
+"WRAP": {
+"const": "WRAP",
+"id": 35,
+"pp": 20
+},
+"ZAPCANNON": {
+"const": "ZAP_CANNON",
+"id": 192,
+"pp": 5
+}
+}

@@ -1,0 +1,41 @@
+# Real Pokemon Stadium 2 battle-announcer lines (transcribed from the game's own commentary
+# bank, wording checked by ear). Only lines that fit any 1v1 fight: no moves, no Pokemon
+# names, no weather, no team counts. One line per row; # starts a comment.
+It's a fierce battle!
+They're both hanging tough!
+The white-hot battle continues!
+A hot battle is unfolding!
+The crowd's excitement is building from this heated battle!
+The heated action continues!
+Sparks are flying from both competitors!
+You can just feel the excitement of the crowd here in Pokemon Stadium!
+Excitement fills the air in Pokemon Stadium!
+The cries of Pokemon echo throughout Pokemon Stadium!
+We bring you this battle from the fully packed Pokemon Stadium!
+Intense battles have been waged here in Pokemon Stadium!
+We bring you this battle live from Pokemon Stadium!
+The power of the combatants can be felt even in the broadcast booth!
+You can feel the pounding pulses of the trainers and their Pokemon all the way up here!
+The awestruck crowd may even have tears in their eyes.
+As the crowd roars, what must the trainers and their Pokemon be thinking?
+What orders will the trainers give to their Pokemon next?
+The excitement of the trainers and their Pokemon is boiling over!
+Who will emerge triumphant from this intense battle?
+They must be trying to judge what their opponent will do next.
+This has turned into a close contest.
+This has turned into one wild roller coaster ride!
+The combatants continue to skirmish.
+Let's hope something big happens in this battle!
+What a clash of mighty moves! Neither Pokemon is budging an inch!
+This is a head-on collision of power versus power!
+It's a tense situation.
+Who will be blessed by the glory of victory?
+This battle's outcome is still far from certain.
+The tense battle continues.
+Now the real battle begins!
+This match has come down to the wire!
+They're eyeing each other warily.
+It's just one on one now.
+That's the fun part of Pokemon battles.
+That's why Pokemon battles are so intriguing.
+That's why a trainer can never let up in a battle.

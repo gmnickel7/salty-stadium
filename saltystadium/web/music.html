@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- Victory songs, played by OBS's "Victory music" browser source (live track 1 only, never the VOD
+     track). Shows nothing. When a fighter with a song in runs/victory/<key>.wav wins, its clip plays
+     for the victory screen, fading out as the screen ends; game audio is ducked in OBS meanwhile. -->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}</style></head>
+<body><script>
+let offset = 0, played = null, audio = null, fader = null;
+function fadeTo(a, vol, ms, done){
+  clearInterval(fader);
+  const start = a.volume, t0 = performance.now();
+  fader = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / ms);
+    a.volume = start + (vol - start) * k;
+    if (k >= 1){ clearInterval(fader); if (done) done(); }
+  }, 30);
+}
+function stop(){ if (audio){ const a = audio; audio = null; fadeTo(a, 0, 1200, () => a.pause()); } }
+async function poll(){
+  try {
+    const r = await fetch("/state", {cache: "no-store"}), S = await r.json();
+    if (S.now) offset = S.now - Date.now()/1000;
+    const now = Date.now()/1000 + offset, V = S.victory;
+    if (V && V.winner && V.key && now < V.until){
+      if (played !== V.until){
+        played = V.until;
+        stop();
+        const a = new Audio("/victory_music/" + V.key + ".wav");
+        a.volume = 0; audio = a;
+        a.addEventListener("error", () => { if (audio === a) audio = null; });
+        a.play().then(() => fadeTo(a, 1, 300)).catch(() => { if (audio === a) audio = null; });
+      } else if (audio && V.until - now < 1.5){
+        stop();
+      }
+    } else if (audio){
+      stop();
+    }
+  } catch (e) {}
+}
+setInterval(poll, 250);
+</script></body></html>

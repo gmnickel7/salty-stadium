@@ -1,0 +1,50 @@
+# Copy to settings.toml and edit. Every value has a default in saltystadium/config.py.
+mode = "simulation"          # simulation | private | live (live is refused until the Twitch gateway exists)
+db_path = "saltystadium.db"
+markets = ["winner"]         # add "turns" to turn on the over/under example market
+
+[timing]
+bet_window_s = 40
+fight_timeout_s = 600
+heartbeat_stall_s = 10
+poll_interval_s = 0.25
+turn_cap = 50
+time_scale = 1.0
+
+[economy]
+starting_credits = 1000
+house_stake = 100           # house bets this on each side; caps free credits per match
+unopposed_bonus = 0
+min_bet = 1
+max_bet = 0
+topup_enabled = true
+topup_below = 1
+topup_to = 100
+topup_every_matches = 600
+
+[chat]
+send_limit = 100
+send_window_s = 30
+balance_batch_s = 3
+
+[health]
+audit_every_matches = 100
+
+[gateway]
+allowlist = ["viewer*"]      # private mode: who may bet. "id:<twitch user id>", "login" or "prefix*"
+admin_ids = []               # Twitch user ids for admin commands (never names)
+twitch_enabled = false       # leave off until go-live is approved
+private_post = false         # private mode with Twitch on: post the bot's messages (off = keep local)
+
+[overlay]
+port = 8377                  # served on 127.0.0.1 only
+
+[alerts]
+min_level = "warn"
+cooldown_s = 900
+
+[watchdog]
+stale_s = 30
+chat_down_alert_s = 60
+no_settle_alert_s = 900
+daily_summary_hour_utc = 14
